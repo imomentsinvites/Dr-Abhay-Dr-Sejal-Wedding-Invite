@@ -83,7 +83,6 @@ function DateCard({ type, day, weekday, venue }: { type: string; day: string; we
       </div>
       <p className="date-place">{venue}</p>
     </div>
-    <PetalCover />
   </article>;
 }
 
@@ -171,15 +170,14 @@ export default function App() {
     if (unlockTimer.current !== null) window.clearTimeout(unlockTimer.current);
   }, []);
 
-  const open = async () => {
+  const open = () => {
     if (opened) return;
     setOpened(true);
-    audioRef.current?.play().catch(() => setMuted(true));
-    try {
-      await videoRef.current?.play();
-    } catch {
-      // Keep the entry screen usable; scrolling is still enabled after the 3-second reveal delay.
-    }
+    const music = audioRef.current?.play();
+    music?.catch(() => setMuted(true));
+    const opening = videoRef.current?.play();
+    opening?.catch(() => undefined);
+    // Start the three-second scroll countdown immediately on the user's tap.
     unlockTimer.current = window.setTimeout(() => setScrollEnabled(true), 3000);
   };
 
@@ -209,10 +207,10 @@ export default function App() {
       if (!next) audioRef.current?.play().catch(() => undefined);
     }}>{muted ? <VolumeX /> : <Volume2 />}</button>}
 
-    <section className={`entry ${opened ? "playing" : ""}`} id="top">
+    <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={!opened ? open : undefined} role={!opened ? "button" : undefined} tabIndex={!opened ? 0 : undefined} onKeyDown={!opened ? event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } } : undefined} aria-label={!opened ? "Tap anywhere to open the invitation" : undefined}>
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
       <video ref={videoRef} className="entry-video" src={OPENING_VIDEO} playsInline preload="metadata" />
-      {!opened && <button className="tap-open" onClick={open}>Tap the seal to open</button>}
+      {!opened && <span className="tap-open">Tap seal to open</span>}
       {scrollEnabled && <a className="entry-scroll" href="#invite">Scroll down <ArrowDown size={18} /></a>}
     </section>
 
@@ -227,14 +225,18 @@ export default function App() {
 
     <section className="invitation section-ivory" id="invite">
       <div className="ornament-line">✧</div>
-      <span className="eyebrow" data-reveal>WITH THE DIVINE BLESSINGS OF</span>
-      <p className="grandparents" data-reveal>Mrs. Kanta Tyagi &amp; Dr. Onkar Singh Tyagi</p>
-      <span className="sub-label" data-reveal>GRANDPARENTS OF THE GROOM</span>
-      <div className="family-copy" data-reveal><h3>Mrs. Nisha Tyagi &amp; Mr. Rajeev Tyagi</h3><p>cordially request the honour of your gracious presence and blessings on the auspicious occasion of the wedding celebrations of their beloved son</p></div>
-      <h1 className="couple-name" data-reveal>Dr. Abhay</h1>
-      <div className="with-heart"><span /><Heart size={15} fill="currentColor" /><em>with</em><span /></div>
-      <h1 className="couple-name" data-reveal>Dr. Sejal</h1>
-      <p className="bride-parents" data-reveal>Daughter of Mrs. Rajni Tyagi &amp; Mr. Rajeev Kumar Tyagi</p>
+      <span className="eyebrow" data-reveal>WITH THE BLESSINGS OF OUR FAMILIES</span>
+      <div className="parents-tribute" data-reveal>
+        <span className="parents-caption">ELDER BLESSINGS</span>
+        <p className="grandparents">Mrs. Kanta Tyagi <i>&amp;</i> Dr. Onkar Singh Tyagi</p>
+        <small>GRANDPARENTS OF THE GROOM</small>
+      </div>
+      <div className="parents-grid">
+        <article className="parent-card" data-reveal><span className="parents-caption">GROOM'S PARENTS</span><h3>Mrs. Nisha Tyagi<br /><i>&amp;</i><br />Mr. Rajeev Tyagi</h3></article>
+        <article className="parent-card" data-reveal><span className="parents-caption">BRIDE'S PARENTS</span><h3>Mrs. Rajni Tyagi<br /><i>&amp;</i><br />Mr. Rajeev Kumar Tyagi</h3></article>
+      </div>
+      <div className="family-copy" data-reveal><p>joyfully invite you to celebrate the wedding of</p></div>
+      <h1 className="couple-name" data-reveal>Dr. Abhay <span className="couple-amp">&amp;</span> Dr. Sejal</h1>
       <div className="ornament-line bottom">✧</div>
       <p className="invitation-quote" data-reveal>Join us for days of celebration, cherished traditions, laughter, and unforgettable memories as two hearts begin their forever.</p>
     </section>
@@ -243,9 +245,10 @@ export default function App() {
       <div className="section-inner">
         <span className="eyebrow" data-reveal>SAVE THE DATE</span>
         <h2 className="script-heading" data-reveal>Two beautiful beginnings</h2>
-        <div className="date-pair">
+        <div className="date-pair date-pair-covered">
           <DateCard type="ENGAGEMENT" day="17" weekday="SUNDAY" venue="Anand Regency · Hapur" />
           <DateCard type="WEDDING" day="23" weekday="SATURDAY" venue="Saryu Mahal · Jaipur" />
+          <PetalCover />
         </div>
       </div>
     </section>
@@ -299,12 +302,8 @@ export default function App() {
         <h2 className="script-heading" data-reveal>R S V P</h2>
         <p data-reveal>For any details or assistance, please feel free to reach out.</p>
         <div className="rsvp-contacts">
-          <a href="https://wa.me/919897784212" target="_blank" rel="noreferrer">
-            <span><WhatsAppIcon /></span><strong>Mr. Rajeev Tyagi</strong><small>+91 98977 84212 · WhatsApp</small>
-          </a>
-          <a href="https://wa.me/919675551176" target="_blank" rel="noreferrer">
-            <span><WhatsAppIcon /></span><strong>Mrs. Nisha Tyagi</strong><small>+91 96755 51176 · WhatsApp</small>
-          </a>
+          <article className="rsvp-contact"><strong>Mr. Rajeev Tyagi</strong><small>+91 98977 84212</small><div className="contact-actions"><a href="tel:+919897784212"><span className="call-symbol">☎</span> Call</a><a href="https://wa.me/919897784212" target="_blank" rel="noreferrer"><span><WhatsAppIcon /></span> WhatsApp</a></div></article>
+          <article className="rsvp-contact"><strong>Mrs. Nisha Tyagi</strong><small>+91 96755 51176</small><div className="contact-actions"><a href="tel:+919675551176"><span className="call-symbol">☎</span> Call</a><a href="https://wa.me/919675551176" target="_blank" rel="noreferrer"><span><WhatsAppIcon /></span> WhatsApp</a></div></article>
         </div>
         <div className="rsvp-bottom">WITH LOVE &amp; BLESSINGS<br /><b>Dr. Abhay &amp; Dr. Sejal</b></div>
       </div>

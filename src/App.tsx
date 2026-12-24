@@ -6,7 +6,7 @@ import {
 import "./styles.css";
 
 const A = (path: string) => `${import.meta.env.BASE_URL}${path}`;
-const ENVELOPE = A("images/entry-envelope.webp");
+const ENVELOPE = A("images/entry-envelope.png");
 const OPENING_VIDEO = A("videos/opening-video.mp4");
 const MUSIC = A("audio/wedding-bg-music.mp3");
 const memories = ["memory-1.jpg", "memory-2.jpg", "memory-3.jpg", "memory-4.jpg"];
@@ -56,9 +56,9 @@ function PetalCover() {
     const update = () => {
       if (!ref.current) return;
       const rect = ref.current.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight * 0.82)));
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.9 - rect.top) / (window.innerHeight * 0.82)));
       ref.current.style.setProperty("--petal-progress", String(progress));
-      ref.current.style.setProperty("--petal-y", `${progress * -24}%`);
+      ref.current.style.setProperty("--petal-y", `${progress * -18}%`);
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -69,10 +69,9 @@ function PetalCover() {
     };
   }, []);
   return <div className="petal-cover" ref={ref} aria-hidden="true">
-    {Array.from({ length: 13 }, (_, i) => <span className={`cover-petal petal-${i + 1}`} key={i} />)}
+    {Array.from({ length: 22 }, (_, i) => <span className={`cover-petal petal-${(i % 13) + 1}`} key={i} />)}
   </div>;
 }
-
 function DateCard({ type, day, weekday, venue }: { type: string; day: string; weekday: string; venue: string }) {
   return <article className="date-card" data-reveal>
     <div className="date-card-content">
@@ -83,7 +82,6 @@ function DateCard({ type, day, weekday, venue }: { type: string; day: string; we
       </div>
       <p className="date-place">{venue}</p>
     </div>
-    <PetalCover />
   </article>;
 }
 
@@ -97,7 +95,7 @@ function Gallery() {
         if (offset > memories.length / 2) offset -= memories.length;
         if (offset < -memories.length / 2) offset += memories.length;
         return <figure className={`gallery-card ${offset === 0 ? "is-active" : ""} ${Math.abs(offset) > 1 ? "is-hidden" : ""}`} data-position={offset} key={file}>
-          <img src={A(`images/memories/${file}`)} alt={`Dr. Abhay and Dr. Sejal — ${memoryCaptions[index]}`} />
+          <img src={A(`images/${file}`)} alt={`Dr. Abhay and Dr. Sejal — ${memoryCaptions[index]}`} />
           <figcaption><span className="gallery-tag">✧ A MOMENT TO REMEMBER</span><strong>{memoryCaptions[index]}</strong></figcaption>
         </figure>;
       })}
@@ -111,6 +109,23 @@ function Gallery() {
 }
 
 function PearlTimeline() {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const pearlRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const update = () => {
+      if (!timelineRef.current || !pearlRef.current) return;
+      const rect = timelineRef.current.getBoundingClientRect();
+      const travel = Math.max(0, Math.min(rect.height - 18, window.innerHeight * 0.48 - rect.top));
+      pearlRef.current.style.transform = `translate(-50%, ${travel}px)`;
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   const engagement = [
     { name: "Ring Ceremony", time: "04:00 PM" },
     { name: "Sagai", time: "06:00 PM" },
@@ -120,7 +135,8 @@ function PearlTimeline() {
     { name: "Ghurchari", time: "05:00 PM" },
     { name: "Departure of Baraat", time: "07:00 PM" },
   ];
-  return <div className="pearl-timeline">
+  return <div className="pearl-timeline" ref={timelineRef}>
+    <span className="timeline-moving-pearl" ref={pearlRef} aria-hidden="true" />
     <div className="timeline-date" data-reveal>
       <span className="timeline-date-label">SUNDAY</span>
       <h3>17 <em>January</em> 2027</h3>
@@ -128,7 +144,6 @@ function PearlTimeline() {
     </div>
     <div className="timeline-events">
       {engagement.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
-        <span className="timeline-pearl" aria-hidden="true" />
         <div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4></div>
       </article>)}
     </div>
@@ -139,7 +154,6 @@ function PearlTimeline() {
     </div>
     <div className="timeline-events">
       {wedding.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
-        <span className="timeline-pearl" aria-hidden="true" />
         <div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4></div>
       </article>)}
     </div>
@@ -174,9 +188,17 @@ export default function App() {
   const open = async () => {
     if (opened) return;
     setOpened(true);
-    audioRef.current?.play().catch(() => setMuted(true));
+    const audio = audioRef.current;
+    if (audio) {
+      audio.currentTime = 0;
+      audio.play().then(() => setMuted(false)).catch(() => setMuted(true));
+    }
     try {
-      await videoRef.current?.play();
+      const video = videoRef.current;
+      if (video) {
+        video.currentTime = 0;
+        await video.play();
+      }
     } catch {
       // Keep the entry screen usable; scrolling is still enabled after the 3-second reveal delay.
     }
@@ -202,21 +224,21 @@ export default function App() {
 
   return <main className="site">
     <RevealObserver />
-    <audio ref={audioRef} src={MUSIC} loop preload="none" muted={muted} />
+    <audio ref={audioRef} src={MUSIC} loop preload="auto" muted={muted} />
     {opened && <button className="sound-toggle" aria-label="Toggle music" onClick={() => {
       const next = !muted;
       setMuted(next);
       if (!next) audioRef.current?.play().catch(() => undefined);
     }}>{muted ? <VolumeX /> : <Volume2 />}</button>}
 
-    <section className={`entry ${opened ? "playing" : ""}`} id="top">
+    <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
-      <video ref={videoRef} className="entry-video" src={OPENING_VIDEO} playsInline preload="metadata" />
-      {!opened && <button className="tap-open" onClick={open}>Tap the seal to open</button>}
+      <video ref={videoRef} className="entry-video" src={OPENING_VIDEO} playsInline preload="auto" controls={false} disablePictureInPicture />
+      {!opened && <button className="tap-open" onClick={event => { event.stopPropagation(); open(); }}>Tap seal to open</button>}
       {scrollEnabled && <a className="entry-scroll" href="#invite">Scroll down <ArrowDown size={18} /></a>}
     </section>
 
-    <nav className="nav-bar"><a className="nav-monogram" href="#top">A<span>&</span>S</a>
+    <nav className="nav-bar"><a className="nav-monogram" href="#top" aria-label="Abhay and Sejal"><span className="monogram-a">A</span><span className="monogram-amp">&amp;</span><span className="monogram-s">S</span></a>
       <button className="nav-mobile" onClick={() => setNavOpen(!navOpen)} aria-label="Toggle navigation">{navOpen ? <X /> : <Menu />}</button>
       <div className={`nav-links ${navOpen ? "show" : ""}`}>
         {[["invite", "INVITATION"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["venues", "VENUES"], ["rsvp", "RSVP"]].map(([id, label]) =>
@@ -230,7 +252,7 @@ export default function App() {
       <span className="eyebrow" data-reveal>WITH THE DIVINE BLESSINGS OF</span>
       <p className="grandparents" data-reveal>Mrs. Kanta Tyagi &amp; Dr. Onkar Singh Tyagi</p>
       <span className="sub-label" data-reveal>GRANDPARENTS OF THE GROOM</span>
-      <div className="family-copy" data-reveal><h3>Mrs. Nisha Tyagi &amp; Mr. Rajeev Tyagi</h3><p>cordially request the honour of your gracious presence and blessings on the auspicious occasion of the wedding celebrations of their beloved son</p></div>
+      <div className="family-copy" data-reveal><span className="family-ornament">✧ &nbsp; THE FAMILIES &nbsp; ✧</span><h3>Mrs. Nisha Tyagi &amp; Mr. Rajeev Tyagi</h3><p>cordially request the honour of your gracious presence and blessings on the auspicious occasion of the wedding celebrations of their beloved son</p></div>
       <h1 className="couple-name" data-reveal>Dr. Abhay</h1>
       <div className="with-heart"><span /><Heart size={15} fill="currentColor" /><em>with</em><span /></div>
       <h1 className="couple-name" data-reveal>Dr. Sejal</h1>
@@ -246,6 +268,7 @@ export default function App() {
         <div className="date-pair">
           <DateCard type="ENGAGEMENT" day="17" weekday="SUNDAY" venue="Anand Regency · Hapur" />
           <DateCard type="WEDDING" day="23" weekday="SATURDAY" venue="Saryu Mahal · Jaipur" />
+          <PetalCover />
         </div>
       </div>
     </section>
@@ -299,12 +322,14 @@ export default function App() {
         <h2 className="script-heading" data-reveal>R S V P</h2>
         <p data-reveal>For any details or assistance, please feel free to reach out.</p>
         <div className="rsvp-contacts">
-          <a href="https://wa.me/919897784212" target="_blank" rel="noreferrer">
-            <span><WhatsAppIcon /></span><strong>Mr. Rajeev Tyagi</strong><small>+91 98977 84212 · WhatsApp</small>
-          </a>
-          <a href="https://wa.me/919675551176" target="_blank" rel="noreferrer">
-            <span><WhatsAppIcon /></span><strong>Mrs. Nisha Tyagi</strong><small>+91 96755 51176 · WhatsApp</small>
-          </a>
+          <div className="rsvp-person">
+            <strong>Mr. Rajeev Tyagi</strong><small>+91 98977 84212</small>
+            <div className="rsvp-actions"><a href="tel:+919897784212">Call</a><a href="https://wa.me/919897784212" target="_blank" rel="noreferrer"><WhatsAppIcon /> WhatsApp</a></div>
+          </div>
+          <div className="rsvp-person">
+            <strong>Mrs. Nisha Tyagi</strong><small>+91 96755 51176</small>
+            <div className="rsvp-actions"><a href="tel:+919675551176">Call</a><a href="https://wa.me/919675551176" target="_blank" rel="noreferrer"><WhatsAppIcon /> WhatsApp</a></div>
+          </div>
         </div>
         <div className="rsvp-bottom">WITH LOVE &amp; BLESSINGS<br /><b>Dr. Abhay &amp; Dr. Sejal</b></div>
       </div>

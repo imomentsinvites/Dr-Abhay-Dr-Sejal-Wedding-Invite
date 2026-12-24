@@ -271,3 +271,317 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Refined monogram, entry seal and family typography */
+.nav-monogram {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  white-space: nowrap;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: -2px;
+  padding: 0;
+}
+.nav-monogram .monogram-a,
+.nav-monogram .monogram-s { font-size: 23px; font-weight: 600; }
+.nav-monogram .monogram-amp { font-family: 'Great Vibes', cursive; font-size: 17px; line-height: 1; margin: 1px -1px 0; }
+.entry { cursor: pointer; }
+.tap-open {
+  bottom: 8%;
+  left: 50%;
+  min-width: 172px;
+  padding: 12px 23px 13px;
+  border: 1px solid #f0d18a;
+  border-radius: 999px;
+  color: #f9e8c4;
+  background: linear-gradient(145deg, #7b2938 0%, #4b101d 48%, #2e0811 100%);
+  box-shadow: 0 5px 0 #21060c, 0 8px 18px #16040985, inset 0 1px 1px #fff7d966, inset 0 -3px 6px #16040a80;
+  text-shadow: 0 1px 2px #21060c;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.tap-open::after { width: 0; height: 0; margin: 0; }
+.tap-open:hover { filter: brightness(1.12); transform: translateX(-50%) translateY(-2px); }
+.tap-open:hover::after { width: 0; }
+
+/* A single floral veil covers the complete pair, then lifts away as the visitor scrolls. */
+.date-pair { position: relative; isolation: isolate; }
+.date-pair > .date-card { position: relative; z-index: 1; }
+.date-pair > .petal-cover {
+  z-index: 5;
+  border-radius: 25px;
+  opacity: calc(1 - var(--petal-progress));
+  transform: translateY(var(--petal-y, 0%));
+  transition: opacity .16s linear, transform .16s linear;
+  background:
+    radial-gradient(ellipse at 18% 18%, #fff8ee 0 13%, transparent 33%),
+    radial-gradient(ellipse at 82% 75%, #e5c6bb 0 14%, transparent 35%),
+    linear-gradient(135deg, #f4e8d7, #e8d2c0 52%, #f7ecdf);
+  box-shadow: inset 0 0 0 1px #c9a56c, inset 0 0 0 7px #fff8ed;
+}
+.date-pair > .petal-cover::before {
+  inset: 0;
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 8% 15%, #fffaf1 0 9%, transparent 28%),
+    radial-gradient(ellipse at 91% 80%, #f8eee1 0 12%, transparent 31%),
+    linear-gradient(125deg, #f5e9d9 0%, #e7d0bd 48%, #f7ecdf 100%);
+}
+.date-pair > .petal-cover .cover-petal {
+  width: 37%;
+  height: 62%;
+  opacity: .98;
+  filter: saturate(.9);
+}
+.date-pair > .petal-cover .petal-1 { left: -3%; top: -24%; }
+.date-pair > .petal-cover .petal-2 { left: 17%; top: -32%; }
+.date-pair > .petal-cover .petal-3 { right: -5%; top: -23%; }
+.date-pair > .petal-cover .petal-4 { left: -8%; top: 22%; }
+.date-pair > .petal-cover .petal-5 { left: 29%; top: 16%; }
+.date-pair > .petal-cover .petal-6 { right: -8%; top: 25%; }
+.date-pair > .petal-cover .petal-7 { left: 2%; bottom: -34%; }
+.date-pair > .petal-cover .petal-8 { left: 37%; bottom: -36%; }
+.date-pair > .petal-cover .petal-9 { right: 3%; bottom: -32%; }
+.date-pair > .petal-cover .petal-10 { left: 12%; top: 4%; }
+.date-pair > .petal-cover .petal-11 { right: 16%; top: 0; }
+.date-pair > .petal-cover .petal-12 { left: 43%; bottom: -24%; }
+.date-pair > .petal-cover .petal-13 { right: 32%; top: -27%; }
+
+/* Countdown: understated champagne numerals with fine dividers, not heavy blocks. */
+.countdown-section {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 22px 108px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #fffdf6 0%, #f8f0e2 62%, #f0e4d1 100%);
+}
+.countdown-section::before,
+.countdown-section::after {
+  content: "✧";
+  position: absolute;
+  top: 50%;
+  color: #c4a36c55;
+  font-size: clamp(110px, 20vw, 230px);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.countdown-section::before { left: 3%; }
+.countdown-section::after { right: 3%; }
+.countdown-section .script-heading {
+  color: #681f30;
+  font-size: clamp(48px, 7vw, 72px);
+  margin: 12px 0 42px;
+}
+.countdown {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  gap: 0;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 24px 10px 18px;
+  border-top: 1px solid #b9955e99;
+  border-bottom: 1px solid #b9955e99;
+}
+.count-unit { position: relative; padding: 4px 10px; }
+.count-unit + .count-unit::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 17%;
+  height: 66%;
+  width: 1px;
+  background: #c5a779;
+}
+.count-unit strong {
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #5a1727;
+  padding: 0;
+  font: 500 clamp(38px, 6vw, 60px) 'Cormorant Garamond', serif;
+  line-height: 1;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.count-unit span {
+  margin-top: 12px;
+  color: #947447;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+/* Family details become a composed invitation panel with a delicate gold frame. */
+.family-copy {
+  position: relative;
+  max-width: 700px;
+  margin: 52px auto 25px;
+  padding: 34px clamp(20px, 5vw, 58px) 27px;
+  border-top: 1px solid #c8a76e;
+  border-bottom: 1px solid #c8a76e;
+  background: linear-gradient(110deg, #f8efdf66, #fffdf780, #f8efdf66);
+}
+.family-copy::before,
+.family-copy::after {
+  content: "❧";
+  position: absolute;
+  color: #b28a50;
+  font-size: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.family-copy::before { left: 8px; }
+.family-copy::after { right: 8px; transform: translateY(-50%) scaleX(-1); }
+.family-ornament {
+  display: block;
+  margin-bottom: 15px;
+  color: #a27d48;
+  font: 500 9px Montserrat, sans-serif;
+  letter-spacing: 3px;
+}
+.family-copy h3 { margin-bottom: 12px; }
+.family-copy p { margin: 0; }
+
+/* One pearl travels down the centre line; event cards no longer carry individual pearls. */
+.pearl-timeline { position: relative; }
+.pearl-timeline::before { left: 50%; }
+.timeline-moving-pearl {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 50%;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 25%, #fff 0 13%, #f5e7c9 40%, #c49b5d 100%);
+  border: 1px solid #fff0ce;
+  box-shadow: 0 0 0 5px #e5c98d2c, 0 0 22px #fff0c6;
+  pointer-events: none;
+  will-change: transform;
+}
+.timeline-event { width: 50%; }
+.timeline-event.left { padding-right: 55px; }
+.timeline-event.right { padding-left: 55px; }
+.timeline-event-card {
+  width: 290px;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #fffdf51c, #ffffff09);
+}
+.timeline-event-card h4 { font-size: clamp(22px, 2.5vw, 27px); }
+.timeline-event::after { width: 55px; }
+
+/* RSVP with two clear actions for each contact. */
+.rsvp-frame .script-heading { font-size: clamp(46px, 6vw, 58px); }
+.rsvp-frame > p { font-size: 17px; }
+.rsvp-person {
+  flex: 1 1 230px;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #b78c5c;
+  border-radius: 17px;
+  padding: 20px 15px;
+  background: #ffffff0b;
+  color: #f8ead0;
+}
+.rsvp-person > strong { font-size: 19px; font-weight: 500; }
+.rsvp-person > small { font: 400 12px Montserrat, sans-serif; color: #dfc38e; }
+.rsvp-actions { display: flex; width: 100%; gap: 8px; margin-top: 8px; }
+.rsvp-actions a {
+  flex: 1;
+  min-width: 0;
+  flex-direction: row;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border: 1px solid #c49d63;
+  border-radius: 999px;
+  color: #f8ead0;
+  text-decoration: none;
+  font: 500 10px Montserrat, sans-serif;
+  letter-spacing: .7px;
+}
+.rsvp-actions a:hover { background: #ffffff18; }
+.rsvp-actions .whatsapp-icon { width: 16px; height: 16px; }
+
+/* Mobile keeps the event axis centred, with equal-width alternating cards. */
+@media (max-width: 700px) {
+  .tap-open { bottom: 10%; min-width: 166px; font-size: 9px; }
+  .date-pair { gap: 16px; }
+  .date-pair > .petal-cover { border-radius: 18px; }
+  .date-card { min-height: 218px; }
+  .countdown-section { padding: 75px 12px 82px; }
+  .countdown-section::before { left: -15%; }
+  .countdown-section::after { right: -15%; }
+  .countdown { max-width: 520px; padding: 19px 0 15px; }
+  .count-unit { padding: 3px 4px; }
+  .count-unit strong { font-size: clamp(31px, 9vw, 43px); }
+  .count-unit span { font-size: 7px; letter-spacing: 1.5px; }
+  .family-copy { margin: 38px auto 20px; padding: 27px 24px 23px; }
+  .family-copy::before { left: 3px; }
+  .family-copy::after { right: 3px; }
+  .events-section { padding-left: 12px; padding-right: 12px; }
+  .pearl-timeline { max-width: 560px; }
+  .pearl-timeline::before { left: 50%; top: 60px; bottom: 25px; transform: translateX(-50%); }
+  .timeline-moving-pearl { left: 50%; width: 17px; height: 17px; }
+  .timeline-date {
+    width: 100%;
+    text-align: center;
+    padding: 0 8px 20px;
+    margin: 0 auto 12px;
+  }
+  .timeline-date::after { left: 50%; }
+  .timeline-date h3 { font-size: 37px; }
+  .timeline-date p { letter-spacing: 2.5px; }
+  .timeline-event,
+  .timeline-event.right {
+    width: 50%;
+    min-height: 116px;
+    margin-left: 50%;
+    padding: 10px 0 10px 22px;
+    justify-content: flex-start;
+  }
+  .timeline-event.left {
+    margin-left: 0;
+    padding: 10px 22px 10px 0;
+    justify-content: flex-end;
+  }
+  .timeline-event::after {
+    width: 22px;
+    top: 50%;
+    left: auto !important;
+    right: auto !important;
+  }
+  .timeline-event.left::after { right: 0 !important; }
+  .timeline-event.right::after { left: 0 !important; }
+  .timeline-event-card {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100px;
+    padding: 13px 9px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .timeline-time { font-size: 8px; letter-spacing: 1px; }
+  .timeline-event-card h4 { font-size: clamp(16px, 4vw, 21px); line-height: 1.12; }
+  .timeline-event.left .timeline-event-card { margin-right: 0; }
+  .timeline-event.right .timeline-event-card { margin-left: 0; }
+  .rsvp-frame { padding: 38px 14px 30px; }
+  .rsvp-frame .script-heading { font-size: 48px; }
+  .rsvp-person { width: 100%; max-width: 100%; }
+  .rsvp-actions a { font-size: 9px; }
+}

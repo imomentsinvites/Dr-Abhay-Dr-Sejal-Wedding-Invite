@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowDown, ChevronLeft, ChevronRight, Heart, MapPin, Menu, Volume2,
+  ArrowDown, ChevronLeft, ChevronRight, Heart, MapPin, Menu, Phone, Volume2,
   VolumeX, X
 } from "lucide-react";
 import "./styles.css";
@@ -50,28 +50,25 @@ function RevealObserver() {
   return null;
 }
 
-function PetalCover() {
+
+
+function PetalScatter() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const update = () => {
       if (!ref.current) return;
       const rect = ref.current.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.9 - rect.top) / (window.innerHeight * 0.82)));
-      ref.current.style.setProperty("--petal-progress", String(progress));
-      ref.current.style.setProperty("--petal-y", `${progress * -18}%`);
+      const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight * 1.05)));
+      ref.current.style.setProperty("--scatter-progress", String(progress));
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
   }, []);
-  return <div className="petal-cover" ref={ref} aria-hidden="true">
-    {Array.from({ length: 22 }, (_, i) => <span className={`cover-petal petal-${(i % 13) + 1}`} key={i} />)}
-  </div>;
+  return <div className="petal-scatter" ref={ref} aria-hidden="true">{Array.from({ length: 38 }, (_, i) => <span className={`scatter-petal scatter-petal-${i + 1}`} key={i} />)}</div>;
 }
+
 function DateCard({ type, day, weekday, venue }: { type: string; day: string; weekday: string; venue: string }) {
   return <article className="date-card" data-reveal>
     <div className="date-card-content">
@@ -109,53 +106,16 @@ function Gallery() {
 }
 
 function PearlTimeline() {
-  const timelineRef = useRef<HTMLDivElement>(null);
-  const pearlRef = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const update = () => {
-      if (!timelineRef.current || !pearlRef.current) return;
-      const rect = timelineRef.current.getBoundingClientRect();
-      const travel = Math.max(0, Math.min(rect.height - 18, window.innerHeight * 0.48 - rect.top));
-      pearlRef.current.style.transform = `translate(-50%, ${travel}px)`;
-    };
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    update();
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-  const engagement = [
-    { name: "Ring Ceremony", time: "04:00 PM" },
-    { name: "Sagai", time: "06:00 PM" },
-    { name: "Dinner", time: "07:00 PM" },
-  ];
-  const wedding = [
-    { name: "Ghurchari", time: "05:00 PM" },
-    { name: "Departure of Baraat", time: "07:00 PM" },
-  ];
-  return <div className="pearl-timeline" ref={timelineRef}>
-    <span className="timeline-moving-pearl" ref={pearlRef} aria-hidden="true" />
-    <div className="timeline-date" data-reveal>
-      <span className="timeline-date-label">SUNDAY</span>
-      <h3>17 <em>January</em> 2027</h3>
-      <p>ENGAGEMENT</p>
+  const engagement = [{ name: "Ring Ceremony", time: "04:00 PM" }, { name: "Sagai", time: "06:00 PM" }, { name: "Dinner", time: "07:00 PM" }];
+  const wedding = [{ name: "Ghurchari", time: "05:00 PM" }, { name: "Departure of Baraat", time: "07:00 PM" }];
+  return <div className="pearl-timeline">
+    <div className="timeline-date" data-reveal><span className="timeline-date-label">SUNDAY</span><h3>17 <em>January</em> 2027</h3><p>ENGAGEMENT</p></div>
+    <div className="timeline-events engagement-events"><span className="timeline-pearl" aria-hidden="true" />
+      {engagement.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4></div></article>)}
     </div>
-    <div className="timeline-events">
-      {engagement.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
-        <div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4></div>
-      </article>)}
-    </div>
-    <div className="timeline-date wedding-date" data-reveal>
-      <span className="timeline-date-label">SATURDAY</span>
-      <h3>23 <em>January</em> 2027</h3>
-      <p>WEDDING</p>
-    </div>
-    <div className="timeline-events">
-      {wedding.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
-        <div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4></div>
-      </article>)}
+    <div className="timeline-date wedding-date" data-reveal><span className="timeline-date-label">SATURDAY</span><h3>23 <em>January</em> 2027</h3><p>WEDDING</p></div>
+    <div className="timeline-events wedding-events"><span className="timeline-pearl" aria-hidden="true" />
+      {wedding.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4></div></article>)}
     </div>
   </div>;
 }
@@ -165,6 +125,8 @@ function WhatsAppIcon() {
     <path fill="currentColor" d="M16.02 3.2A12.66 12.66 0 0 0 5.13 22.3L3.4 28.6l6.46-1.69a12.7 12.7 0 1 0 6.16-23.7Zm0 22.98c-1.91 0-3.78-.51-5.42-1.48l-.39-.23-3.84 1 1.02-3.74-.25-.4a10.3 10.3 0 1 1 8.88 4.85Zm5.65-7.72c-.31-.16-1.83-.9-2.11-1-.28-.1-.49-.16-.7.16-.2.31-.8 1-1 1.2-.18.21-.36.24-.67.08-.31-.16-1.31-.48-2.5-1.52-.93-.82-1.55-1.83-1.73-2.14-.18-.31-.02-.48.14-.64.14-.14.31-.36.46-.54.15-.18.2-.31.31-.52.1-.2.05-.39-.03-.55-.08-.15-.7-1.68-.96-2.3-.25-.6-.5-.52-.7-.53h-.6c-.2 0-.54.08-.82.39-.28.31-1.07 1.04-1.07 2.55s1.1 2.96 1.25 3.16c.15.21 2.16 3.3 5.23 4.63.73.31 1.3.5 1.74.64.73.23 1.4.2 1.92.12.59-.09 1.83-.75 2.09-1.48.26-.73.26-1.35.18-1.48-.08-.13-.28-.2-.59-.36Z" />
   </svg>;
 }
+
+function CallIcon() { return <Phone size={20} strokeWidth={2.2} aria-hidden="true" />; }
 
 export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -185,23 +147,23 @@ export default function App() {
     if (unlockTimer.current !== null) window.clearTimeout(unlockTimer.current);
   }, []);
 
-  const open = async () => {
+  const open = () => {
     if (opened) return;
-    setOpened(true);
     const audio = audioRef.current;
     if (audio) {
+      audio.muted = false;
+      audio.volume = 1;
       audio.currentTime = 0;
-      audio.play().then(() => setMuted(false)).catch(() => setMuted(true));
+      const playAttempt = audio.play();
+      if (playAttempt) playAttempt.catch(() => setMuted(true));
     }
-    try {
-      const video = videoRef.current;
-      if (video) {
-        video.currentTime = 0;
-        await video.play();
-      }
-    } catch {
-      // Keep the entry screen usable; scrolling is still enabled after the 3-second reveal delay.
+    const video = videoRef.current;
+    if (video) {
+      video.currentTime = 0;
+      const videoAttempt = video.play();
+      if (videoAttempt) videoAttempt.catch(() => undefined);
     }
+    setOpened(true);
     unlockTimer.current = window.setTimeout(() => setScrollEnabled(true), 3000);
   };
 
@@ -265,10 +227,12 @@ export default function App() {
       <div className="section-inner">
         <span className="eyebrow" data-reveal>SAVE THE DATE</span>
         <h2 className="script-heading" data-reveal>Two beautiful beginnings</h2>
-        <div className="date-pair">
-          <DateCard type="ENGAGEMENT" day="17" weekday="SUNDAY" venue="Anand Regency · Hapur" />
-          <DateCard type="WEDDING" day="23" weekday="SATURDAY" venue="Saryu Mahal · Jaipur" />
-          <PetalCover />
+        <div className="date-reveal-wrap">
+          <div className="date-pair">
+            <DateCard type="ENGAGEMENT" day="17" weekday="SUNDAY" venue="Anand Regency · Hapur" />
+            <DateCard type="WEDDING" day="23" weekday="SATURDAY" venue="Saryu Mahal · Jaipur" />
+          </div>
+          <PetalScatter />
         </div>
       </div>
     </section>
@@ -324,11 +288,11 @@ export default function App() {
         <div className="rsvp-contacts">
           <div className="rsvp-person">
             <strong>Mr. Rajeev Tyagi</strong><small>+91 98977 84212</small>
-            <div className="rsvp-actions"><a href="tel:+919897784212">Call</a><a href="https://wa.me/919897784212" target="_blank" rel="noreferrer"><WhatsAppIcon /> WhatsApp</a></div>
+            <div className="rsvp-actions"><a href="tel:+919897784212"><CallIcon /> Call</a><a href="https://wa.me/919897784212" target="_blank" rel="noreferrer"><WhatsAppIcon /> WhatsApp</a></div>
           </div>
           <div className="rsvp-person">
             <strong>Mrs. Nisha Tyagi</strong><small>+91 96755 51176</small>
-            <div className="rsvp-actions"><a href="tel:+919675551176">Call</a><a href="https://wa.me/919675551176" target="_blank" rel="noreferrer"><WhatsAppIcon /> WhatsApp</a></div>
+            <div className="rsvp-actions"><a href="tel:+919675551176"><CallIcon /> Call</a><a href="https://wa.me/919675551176" target="_blank" rel="noreferrer"><WhatsAppIcon /> WhatsApp</a></div>
           </div>
         </div>
         <div className="rsvp-bottom">WITH LOVE &amp; BLESSINGS<br /><b>Dr. Abhay &amp; Dr. Sejal</b></div>

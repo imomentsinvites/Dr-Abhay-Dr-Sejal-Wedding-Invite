@@ -1,0 +1,24 @@
+DR. ABHAY & DR. SEJAL — REPLACEABLE WEBSITE ASSETS
+
+Add these files at the exact paths below. Keep the filenames unchanged unless you also update src/App.tsx.
+
+1) Entry envelope image:
+   public/images/entry-envelope.webp
+   Recommended: vertical 9:16 image. This is the first screen before the invitation is opened.
+
+2) Opening video:
+   public/videos/opening-video.mp4
+   Recommended: vertical 9:16 MP4, H.264 video + AAC audio (or silent video). It plays after the visitor taps TAP SEAL TO OPEN.
+
+3) Four memory photographs:
+   public/images/memories/memory-1.jpg
+   public/images/memories/memory-2.jpg
+   public/images/memories/memory-3.jpg
+   public/images/memories/memory-4.jpg
+   Recommended: high-quality JPG, portrait or landscape. The gallery crops to a consistent 4:3 card; keep important faces near the centre.
+
+4) Background music:
+   public/audio/wedding-bg-music.mp3
+   Recommended: compressed MP3. Playback begins on the first tap, subject to browser audio permissions.
+
+The site has graceful placeholders for the envelope and memory photos until you add your own assets. The video should be added before publishing for the intended entry flow.

@@ -58,7 +58,8 @@ function PetalScatter() {
     const update = () => {
       if (!ref.current) return;
       const rect = ref.current.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight * 1.05)));
+      const travel = rect.height + window.innerHeight * 0.55;
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.82 - rect.top) / travel));
       ref.current.style.setProperty("--scatter-progress", String(progress));
     };
     window.addEventListener("scroll", update, { passive: true });
@@ -66,7 +67,10 @@ function PetalScatter() {
     update();
     return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
   }, []);
-  return <div className="petal-scatter" ref={ref} aria-hidden="true">{Array.from({ length: 38 }, (_, i) => <span className={`scatter-petal scatter-petal-${i + 1}`} key={i} />)}</div>;
+  const petals = Array.from({ length: 18 }, (_, i) => i);
+  return <div className="petal-scatter" ref={ref} aria-hidden="true">
+    {petals.map(i => <span className={`scatter-petal scatter-petal-${i + 1} petal-tone-${i % 4}`} key={i} />)}
+  </div>;
 }
 
 function DateCard({ type, day, weekday, venue }: { type: string; day: string; weekday: string; venue: string }) {
@@ -106,16 +110,30 @@ function Gallery() {
 }
 
 function PearlTimeline() {
-  const engagement = [{ name: "Ring Ceremony", time: "04:00 PM" }, { name: "Sagai", time: "06:00 PM" }, { name: "Dinner", time: "07:00 PM" }];
-  const wedding = [{ name: "Ghurchari", time: "05:00 PM" }, { name: "Departure of Baraat", time: "07:00 PM" }];
-  return <div className="pearl-timeline">
-    <div className="timeline-date" data-reveal><span className="timeline-date-label">SUNDAY</span><h3>17 <em>January</em> 2027</h3><p>ENGAGEMENT</p></div>
-    <div className="timeline-events engagement-events"><span className="timeline-pearl" aria-hidden="true" />
-      {engagement.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4></div></article>)}
+  const timelineRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const update = () => {
+      if (!timelineRef.current) return;
+      const rect = timelineRef.current.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.52 - rect.top) / (rect.height - window.innerHeight * 0.04)));
+      timelineRef.current.style.setProperty("--pearl-progress", String(progress));
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, []);
+  const engagement = [{ name: "Ring Ceremony", time: "04:00 PM", venue: "Anand Regency" }, { name: "Sagai", time: "06:00 PM", venue: "Anand Regency" }, { name: "Dinner", time: "07:00 PM", venue: "Anand Regency" }];
+  const wedding = [{ name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace" }, { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace" }];
+  return <div className="pearl-timeline" ref={timelineRef}>
+    <span className="timeline-moving-pearl" aria-hidden="true" />
+    <div className="timeline-date" data-reveal><span className="timeline-date-label">SUNDAY</span><h3>17 <em>January</em> 2027</h3><p>ENGAGEMENT · ANAND REGENCY</p></div>
+    <div className="timeline-events engagement-events">
+      {engagement.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4><span className="timeline-venue">{event.venue}</span></div></article>)}
     </div>
-    <div className="timeline-date wedding-date" data-reveal><span className="timeline-date-label">SATURDAY</span><h3>23 <em>January</em> 2027</h3><p>WEDDING</p></div>
-    <div className="timeline-events wedding-events"><span className="timeline-pearl" aria-hidden="true" />
-      {wedding.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4></div></article>)}
+    <div className="timeline-date wedding-date" data-reveal><span className="timeline-date-label">SATURDAY</span><h3>23 <em>January</em> 2027</h3><p>WEDDING · SARYU MAHAL</p></div>
+    <div className="timeline-events wedding-events">
+      {wedding.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4><span className="timeline-venue">{event.venue}</span></div></article>)}
     </div>
   </div>;
 }
@@ -151,17 +169,17 @@ export default function App() {
     if (opened) return;
     const audio = audioRef.current;
     if (audio) {
+      audio.pause();
       audio.muted = false;
       audio.volume = 1;
       audio.currentTime = 0;
-      const playAttempt = audio.play();
-      if (playAttempt) playAttempt.catch(() => setMuted(true));
+      // Call play directly inside the opening tap so iOS Safari receives the user gesture.
+      audio.play().then(() => setMuted(false)).catch(() => setMuted(true));
     }
     const video = videoRef.current;
     if (video) {
       video.currentTime = 0;
-      const videoAttempt = video.play();
-      if (videoAttempt) videoAttempt.catch(() => undefined);
+      video.play().catch(() => undefined);
     }
     setOpened(true);
     unlockTimer.current = window.setTimeout(() => setScrollEnabled(true), 3000);
@@ -183,6 +201,8 @@ export default function App() {
   const engagementApple = "https://maps.apple.com/?q=Anand+Regency,+Hapur,+Uttar+Pradesh+245101";
   const weddingGoogle = "https://www.google.com/maps/search/?api=1&query=Saryu+Mahal+Jagatpura+Jaipur+Rajasthan+302017";
   const weddingApple = "https://maps.apple.com/?q=Saryu+Mahal,+Jagatpura,+Jaipur,+Rajasthan+302017";
+  const baraatGoogle = "https://www.google.com/maps/search/?api=1&query=Hotel+Mayura+Palace+Jaipur+Rajasthan";
+  const baraatApple = "https://maps.apple.com/?q=Hotel+Mayura+Palace,+Jaipur,+Rajasthan";
 
   return <main className="site">
     <RevealObserver />
@@ -275,6 +295,14 @@ export default function App() {
           <div className="venue-links">
             <a href={weddingGoogle} target="_blank" rel="noreferrer"><MapPin size={15} /> Google Maps</a>
             <a href={weddingApple} target="_blank" rel="noreferrer"><MapPin size={15} /> Apple Maps</a>
+          </div>
+        </article>
+        <article className="venue-card" data-reveal>
+          <span className="venue-type">GHURCHARI · BARAAT DEPARTURE</span>
+          <h3>Hotel Mayura Palace</h3><p>Jaipur, Rajasthan · Venue for Ghurchari and Departure of Baraat</p>
+          <div className="venue-links">
+            <a href={baraatGoogle} target="_blank" rel="noreferrer"><MapPin size={15} /> Google Maps</a>
+            <a href={baraatApple} target="_blank" rel="noreferrer"><MapPin size={15} /> Apple Maps</a>
           </div>
         </article>
       </div>

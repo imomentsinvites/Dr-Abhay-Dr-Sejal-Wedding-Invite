@@ -645,3 +645,171 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .scatter-petal-36 { left: 44%; top: 18%; width: 68px; height: 92px; --dx: 0px; --dy: -240px; --rot: 185deg; }
 .scatter-petal-37 { left: 66%; top: 19%; width: 56px; height: 78px; --dx: 170px; --dy: -200px; --rot: 65deg; }
 .scatter-petal-38 { left: 87%; top: 18%; width: 64px; height: 86px; --dx: 230px; --dy: -130px; --rot: 290deg; }
+
+
+/* --- Final visual refinement: floral reveal, countdown and scroll timeline --- */
+.tap-open { bottom: calc(8% + 96px); }
+@media (max-width: 700px) {
+  .tap-open { bottom: calc(10% + 96px); }
+}
+
+.date-reveal-wrap { position: relative; isolation: isolate; }
+.date-reveal-wrap .date-pair { position: relative; z-index: 1; }
+.petal-scatter {
+  --scatter-progress: 0;
+  position: absolute;
+  z-index: 4;
+  inset: -2px -5px 8px;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 26px;
+  opacity: calc(1 - var(--scatter-progress));
+  transition: opacity .12s linear;
+  background:
+    radial-gradient(ellipse at 50% 48%, #f8eddf 0%, #f1e2d1 70%, #e7d2bd 100%);
+  box-shadow: inset 0 0 0 1px #c7a36b88, 0 12px 30px #2c10101c;
+  clip-path: inset(0 round 26px);
+}
+.scatter-petal {
+  position: absolute;
+  display: block;
+  width: clamp(76px, 11vw, 138px);
+  height: clamp(100px, 15vw, 174px);
+  border-radius: 8% 92% 12% 88% / 12% 82% 18% 88%;
+  background:
+    radial-gradient(ellipse at 28% 20%, #fff9f0 0%, #f4dfd1 20%, #dca6a0 62%, #a95d68 100%);
+  border: 1px solid #fff5e8a8;
+  box-shadow: inset 5px 5px 13px #fff9, inset -8px -9px 14px #71333b30, 0 8px 16px #3d111b30;
+  transform: translate3d(0,0,0) rotate(var(--rot, 0deg));
+  transition: transform 1.05s cubic-bezier(.18,.72,.22,1), opacity .75s ease;
+  transition-delay: var(--delay, 0ms);
+  will-change: transform, opacity;
+}
+.scatter-petal::before {
+  content: "";
+  position: absolute;
+  left: 49%;
+  top: 8%;
+  height: 82%;
+  width: 1.5px;
+  border-radius: 50%;
+  background: linear-gradient(transparent, #995d5b88 35%, #fff7e9a6 55%, transparent);
+  transform: rotate(8deg);
+}
+.scatter-petal::after {
+  content: "";
+  position: absolute;
+  inset: 12% 15% 18% 17%;
+  border-left: 1px solid #fff7e966;
+  border-radius: 50%;
+  transform: rotate(-19deg);
+}
+.scatter-petal.petal-tone-1 { background: radial-gradient(ellipse at 28% 20%, #fff9e9, #ead7a5 35%, #bd9854 78%, #80602e); }
+.scatter-petal.petal-tone-2 { background: radial-gradient(ellipse at 28% 20%, #fffaf4, #f1e6d5 34%, #c9b99c 78%, #8d7963); }
+.scatter-petal.petal-tone-3 { background: radial-gradient(ellipse at 28% 20%, #fff7ef, #e8c7bd 35%, #c47d7d 78%, #88434d); }
+.petal-scatter[style*="--scatter-progress: 1"] .scatter-petal,
+.petal-scatter:has(.scatter-petal) .scatter-petal {
+  /* Each petal drifts outward as the scroll-linked progress increases. */
+  translate: calc(var(--scatter-progress) * var(--dx)) calc(var(--scatter-progress) * var(--dy));
+  rotate: calc(var(--scatter-progress) * var(--rot));
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scatter-petal { transition-duration: .01ms; }
+}
+
+/* Countdown: four restrained keepsake-style tiles with a fine champagne frame. */
+.countdown-section {
+  padding: 92px 22px 100px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #fffdf8 0%, #f7efdf 62%, #eee0ca 100%);
+}
+.countdown-section::before, .countdown-section::after { content: "❧"; font-size: 74px; color: #b9976250; }
+.countdown-section::before { left: 4%; }
+.countdown-section::after { right: 4%; transform: scaleX(-1); }
+.countdown-section .script-heading {
+  margin: 14px 0 38px;
+  font-size: clamp(46px, 6.5vw, 68px);
+  color: #641d2c;
+}
+.countdown {
+  max-width: 760px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 18px);
+  border: 0;
+  padding: 0;
+}
+.count-unit {
+  border: 1px solid #c6a574;
+  border-radius: 15px;
+  padding: 22px 8px 18px;
+  background: linear-gradient(145deg, #fffefa, #f5ead8);
+  box-shadow: 0 9px 22px #4b1a2010, inset 0 0 0 4px #fff9ef;
+}
+.count-unit + .count-unit::before { display: none; }
+.count-unit strong {
+  color: #5b1929;
+  font: 500 clamp(38px, 5.5vw, 58px) 'Cormorant Garamond', serif;
+  line-height: 1;
+}
+.count-unit span {
+  margin-top: 10px;
+  color: #9a7847;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* The pearl is one continuous scroll-linked marker, not a stationary ornament. */
+.pearl-timeline { --pearl-progress: 0; }
+.pearl-timeline::before { top: 0; bottom: 0; }
+.timeline-date::after,
+.timeline-event .timeline-pearl,
+.timeline-events .timeline-pearl { display: none !important; }
+.timeline-moving-pearl {
+  display: block;
+  position: absolute;
+  z-index: 8;
+  top: calc(var(--pearl-progress) * (100% - 19px));
+  left: 50%;
+  width: 19px;
+  height: 19px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, #fff 0 14%, #f6e9cd 42%, #c39b5c 100%);
+  border: 1px solid #fff1d2;
+  box-shadow: 0 0 0 5px #e7ce9b38, 0 0 24px #fff0c8;
+  pointer-events: none;
+  will-change: top;
+}
+.timeline-date { padding-bottom: 27px; }
+.timeline-date p { line-height: 1.7; }
+.timeline-event-card { position: relative; }
+.timeline-venue {
+  display: block;
+  margin-top: 8px;
+  color: #d9c49c;
+  font: 400 9px Montserrat, sans-serif;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+.timeline-event-card h4 { margin-top: 6px; }
+.venue-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.venue-card { padding: 31px 17px; }
+.venue-card h3 { font-size: clamp(24px, 2.5vw, 30px); }
+.venue-card p { font-size: 15px; line-height: 1.6; }
+.venue-type { line-height: 1.8; display: block; }
+
+@media (max-width: 700px) {
+  .petal-scatter { inset: 0; border-radius: 18px; }
+  .scatter-petal { width: clamp(68px, 22vw, 104px); height: clamp(92px, 30vw, 140px); }
+  .countdown-section { padding: 76px 14px 82px; }
+  .countdown-section::before, .countdown-section::after { font-size: 42px; top: 53%; }
+  .countdown { gap: 7px; }
+  .count-unit { padding: 17px 3px 14px; border-radius: 11px; }
+  .count-unit strong { font-size: clamp(30px, 8.5vw, 42px); }
+  .count-unit span { font-size: 7px; letter-spacing: 1px; }
+  .timeline-moving-pearl { width: 17px; height: 17px; }
+  .timeline-venue { font-size: 7px; letter-spacing: .7px; }
+  .venue-grid { grid-template-columns: 1fr; max-width: 480px; }
+}

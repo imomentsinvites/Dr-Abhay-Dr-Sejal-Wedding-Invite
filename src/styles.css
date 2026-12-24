@@ -926,3 +926,77 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .scatter-petal, .timeline-group-pearl { transition: none !important; }
 }
+
+
+/* Correctly placed Save-the-date floral veil styles (moved out of App.tsx). */
+/* Save-the-date floral veil: individual soft, realistic petals with a full outward scatter. */
+.date-reveal-wrap {
+  position: relative !important;
+  isolation: isolate;
+}
+.date-reveal-wrap .date-pair {
+  position: relative;
+  z-index: 1;
+}
+.petal-scatter {
+  --scatter-progress: 0;
+  position: absolute !important;
+  z-index: 6 !important;
+  inset: -18px -2vw -18px !important;
+  overflow: visible !important;
+  pointer-events: none;
+  border: 0 !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+.scatter-petal {
+  position: absolute;
+  display: block;
+  border: 1px solid #fff7ed9c;
+  border-radius: 8% 92% 12% 88% / 12% 78% 22% 88%;
+  transform-origin: 50% 75%;
+  box-shadow: inset 2px 3px 7px #fff9, inset -3px -5px 8px #57202a20, 0 5px 11px #21080d22;
+  transition: transform 1.05s cubic-bezier(.18,.72,.2,1), opacity .72s ease;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.scatter-petal::before {
+  content: "";
+  position: absolute;
+  left: 49%;
+  top: 9%;
+  height: 78%;
+  width: 1px;
+  border-radius: 50%;
+  background: linear-gradient(transparent, #8d55524d 34%, #fffaf0a8 52%, transparent);
+  transform: rotate(7deg);
+}
+.scatter-petal::after {
+  content: "";
+  position: absolute;
+  inset: 20% 24% 26% 22%;
+  border-left: 1px solid #fff8ed66;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+.scatter-petal.petal-tone-0 {
+  background: radial-gradient(ellipse at 30% 22%, #fff8f0 0%, #efcfc5 34%, #d69a98 72%, #ad6a72 100%);
+}
+.scatter-petal.petal-tone-1 {
+  background: radial-gradient(ellipse at 30% 22%, #fff9e9 0%, #ead9b2 36%, #c9aa70 74%, #9a7948 100%);
+}
+.scatter-petal.petal-tone-2 {
+  background: radial-gradient(ellipse at 30% 22%, #fffdf5 0%, #f0e7d8 38%, #d4c5b0 76%, #a99783 100%);
+}
+.scatter-petal.petal-tone-3 {
+  background: radial-gradient(ellipse at 30% 22%, #fff5ef 0%, #e7c0bd 36%, #c98288 74%, #984d5a 100%);
+}
+@media (max-width: 700px) {
+  .petal-scatter { inset: -18px -3vw -18px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scatter-petal { transition: none !important; }
+}

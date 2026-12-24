@@ -56,18 +56,28 @@ function PetalScatter() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const update = () => {
-      if (!ref.current) return;
-      const rect = ref.current.getBoundingClientRect();
-      const travel = rect.height + window.innerHeight * 0.55;
-      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.82 - rect.top) / travel));
-      ref.current.style.setProperty("--scatter-progress", String(progress));
+      const layer = ref.current;
+      if (!layer) return;
+      const rect = layer.getBoundingClientRect();
+      // Petals begin gathered over both dates and scatter outward as this section enters view.
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.82 - rect.top) / (rect.height * 0.72 + window.innerHeight * 0.42)));
+      layer.style.setProperty("--scatter-progress", String(progress));
+      layer.querySelectorAll<HTMLElement>(".scatter-petal").forEach((petal, index) => {
+        const angle = (index * 137.5) * Math.PI / 180;
+        const distance = 150 + (index % 4) * 48;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance - 70;
+        const rotation = (index % 2 ? 1 : -1) * (110 + index * 13);
+        petal.style.transform = `translate3d(${dx * progress}px, ${dy * progress}px, 0) rotate(${rotation * progress}deg)`;
+        petal.style.opacity = String(1 - progress * 0.18);
+      });
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
     return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
   }, []);
-  const petals = Array.from({ length: 18 }, (_, i) => i);
+  const petals = Array.from({ length: 24 }, (_, i) => i);
   return <div className="petal-scatter" ref={ref} aria-hidden="true">
     {petals.map(i => <span className={`scatter-petal scatter-petal-${i + 1} petal-tone-${i % 4}`} key={i} />)}
   </div>;
@@ -113,10 +123,14 @@ function PearlTimeline() {
   const timelineRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const update = () => {
-      if (!timelineRef.current) return;
-      const rect = timelineRef.current.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.52 - rect.top) / (rect.height - window.innerHeight * 0.04)));
-      timelineRef.current.style.setProperty("--pearl-progress", String(progress));
+      const groups = timelineRef.current?.querySelectorAll<HTMLElement>(".timeline-events");
+      groups?.forEach(group => {
+        const rect = group.getBoundingClientRect();
+        const travel = Math.max(1, rect.height - 18);
+        const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.62 - rect.top) / travel));
+        group.style.setProperty("--group-pearl-progress", String(progress));
+        group.style.setProperty("--group-pearl-y", `${progress * Math.max(0, rect.height - 19)}px`);
+      });
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -126,13 +140,14 @@ function PearlTimeline() {
   const engagement = [{ name: "Ring Ceremony", time: "04:00 PM", venue: "Anand Regency" }, { name: "Sagai", time: "06:00 PM", venue: "Anand Regency" }, { name: "Dinner", time: "07:00 PM", venue: "Anand Regency" }];
   const wedding = [{ name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace" }, { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace" }];
   return <div className="pearl-timeline" ref={timelineRef}>
-    <span className="timeline-moving-pearl" aria-hidden="true" />
     <div className="timeline-date" data-reveal><span className="timeline-date-label">SUNDAY</span><h3>17 <em>January</em> 2027</h3><p>ENGAGEMENT · ANAND REGENCY</p></div>
     <div className="timeline-events engagement-events">
+      <span className="timeline-group-pearl" aria-hidden="true" />
       {engagement.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4><span className="timeline-venue">{event.venue}</span></div></article>)}
     </div>
     <div className="timeline-date wedding-date" data-reveal><span className="timeline-date-label">SATURDAY</span><h3>23 <em>January</em> 2027</h3><p>WEDDING · SARYU MAHAL</p></div>
     <div className="timeline-events wedding-events">
+      <span className="timeline-group-pearl" aria-hidden="true" />
       {wedding.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4><span className="timeline-venue">{event.venue}</span></div></article>)}
     </div>
   </div>;
@@ -150,6 +165,7 @@ export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const unlockTimer = useRef<number | null>(null);
+  const musicStarting = useRef(false);
   const [opened, setOpened] = useState(false);
   const [scrollEnabled, setScrollEnabled] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -165,17 +181,29 @@ export default function App() {
     if (unlockTimer.current !== null) window.clearTimeout(unlockTimer.current);
   }, []);
 
+  const startMusic = () => {
+    const audio = audioRef.current;
+    if (!audio || !audio.paused || musicStarting.current) return;
+    audio.muted = false;
+    audio.volume = 1;
+    musicStarting.current = true;
+    // Retry on the first real user gesture; this is important on iOS Safari.
+    audio.play().then(() => setMuted(false)).catch(() => setMuted(true)).finally(() => { musicStarting.current = false; });
+  };
+
+  useEffect(() => {
+    const handleFirstTap = () => startMusic();
+    document.addEventListener("pointerdown", handleFirstTap, true);
+    document.addEventListener("touchstart", handleFirstTap, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener("pointerdown", handleFirstTap, true);
+      document.removeEventListener("touchstart", handleFirstTap, true);
+    };
+  }, []);
+
   const open = () => {
     if (opened) return;
-    const audio = audioRef.current;
-    if (audio) {
-      audio.pause();
-      audio.muted = false;
-      audio.volume = 1;
-      audio.currentTime = 0;
-      // Call play directly inside the opening tap so iOS Safari receives the user gesture.
-      audio.play().then(() => setMuted(false)).catch(() => setMuted(true));
-    }
+    startMusic();
     const video = videoRef.current;
     if (video) {
       video.currentTime = 0;
@@ -210,7 +238,10 @@ export default function App() {
     {opened && <button className="sound-toggle" aria-label="Toggle music" onClick={() => {
       const next = !muted;
       setMuted(next);
-      if (!next) audioRef.current?.play().catch(() => undefined);
+      if (!next) {
+        const audio = audioRef.current;
+        if (audio) { audio.muted = false; audio.play().then(() => setMuted(false)).catch(() => setMuted(true)); }
+      }
     }}>{muted ? <VolumeX /> : <Volume2 />}</button>}
 
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">

@@ -813,3 +813,116 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .timeline-venue { font-size: 7px; letter-spacing: .7px; }
   .venue-grid { grid-template-columns: 1fr; max-width: 480px; }
 }
+
+/* Final interaction fixes: free-floating petals, separated event rails, and higher seal prompt. */
+.tap-open { bottom: calc(8% + 192px); }
+@media (max-width: 700px) {
+  .tap-open { bottom: calc(10% + 192px); }
+}
+
+/* Petals float freely over the two date cards; there is no panel, frame, or box behind them. */
+.date-reveal-wrap { position: relative; isolation: isolate; }
+.date-reveal-wrap .date-pair { position: relative; z-index: 1; }
+.petal-scatter {
+  --scatter-progress: 0;
+  position: absolute;
+  z-index: 5;
+  inset: -34px -4vw -34px;
+  overflow: visible;
+  pointer-events: none;
+  border: 0;
+  border-radius: 0;
+  clip-path: none;
+  background: none !important;
+  box-shadow: none !important;
+  opacity: 1;
+}
+.scatter-petal {
+  width: clamp(72px, 10vw, 132px);
+  height: clamp(104px, 14vw, 178px);
+  border-radius: 82% 18% 74% 26% / 70% 24% 76% 30%;
+  border: 1px solid #fff8edb0;
+  box-shadow: inset 7px 5px 13px #fff9, inset -8px -10px 15px #5b25302c, 0 12px 22px #1b060b35;
+  transform-origin: 50% 50%;
+  transition: transform 850ms cubic-bezier(.18,.72,.22,1), opacity 850ms ease;
+  will-change: transform, opacity;
+  translate: none !important;
+  rotate: none !important;
+}
+.scatter-petal::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 8%; height: 84%; width: 1px;
+  background: linear-gradient(transparent, #9d6a5b88 35%, #fff9e9b5 52%, transparent);
+  transform: rotate(8deg);
+}
+.scatter-petal::after {
+  content: "";
+  position: absolute;
+  inset: 14% 17% 19% 18%;
+  border-left: 1px solid #fff9e966;
+  border-radius: 50%;
+  transform: rotate(-17deg);
+}
+.scatter-petal.petal-tone-0 { background: radial-gradient(ellipse at 30% 22%, #fff7ed 0%, #edc8bd 38%, #c77e7c 78%, #88424d 100%); }
+.scatter-petal.petal-tone-1 { background: radial-gradient(ellipse at 30% 22%, #fff9e9 0%, #ead9aa 38%, #c2a05e 78%, #82602f 100%); }
+.scatter-petal.petal-tone-2 { background: radial-gradient(ellipse at 30% 22%, #fffdf5 0%, #f0e7d8 40%, #cdbda4 78%, #8e7c69 100%); }
+.scatter-petal.petal-tone-3 { background: radial-gradient(ellipse at 30% 22%, #fff7f0 0%, #e9c8c1 38%, #c27b80 78%, #813e4b 100%); }
+
+/* The dates are headers only. Each event group owns its own line and moving pearl. */
+.pearl-timeline { --pearl-progress: 0; }
+.pearl-timeline::before { display: none !important; }
+.timeline-date::after { display: none !important; }
+.timeline-events {
+  --group-pearl-progress: 0;
+  position: relative;
+  z-index: 1;
+  padding: 8px 0 22px;
+  margin: 0 auto 20px;
+  isolation: isolate;
+}
+.timeline-events::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 22px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #c9a46b, #f4e2bc 48%, #c9a46b);
+  box-shadow: 0 0 12px #e8cf9c55;
+}
+.timeline-group-pearl {
+  position: absolute;
+  z-index: 5;
+  top: var(--group-pearl-y, 0px);
+  left: 50%;
+  width: 19px;
+  height: 19px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, #fff 0 14%, #f6e9cd 42%, #c39b5c 100%);
+  border: 1px solid #fff1d2;
+  box-shadow: 0 0 0 5px #e7ce9b38, 0 0 24px #fff0c8;
+  pointer-events: none;
+  will-change: top;
+}
+.timeline-event { z-index: 1; }
+.timeline-date { margin-bottom: 16px; padding-bottom: 16px; }
+.timeline-date + .timeline-events { margin-top: 0; }
+.wedding-date { margin-top: 28px; }
+
+@media (max-width: 700px) {
+  .petal-scatter { inset: -24px -3vw -24px; }
+  .scatter-petal { width: clamp(62px, 19vw, 96px); height: clamp(90px, 27vw, 138px); }
+  .timeline-events { padding-top: 8px; margin-bottom: 18px; }
+  .timeline-events::before { top: 0; bottom: 20px; left: 50%; }
+  .timeline-group-pearl { width: 17px; height: 17px; }
+  .timeline-date { margin-bottom: 12px; }
+  .wedding-date { margin-top: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scatter-petal, .timeline-group-pearl { transition: none !important; }
+}

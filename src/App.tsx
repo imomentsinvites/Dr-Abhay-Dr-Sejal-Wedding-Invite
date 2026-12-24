@@ -59,27 +59,49 @@ function PetalScatter() {
       const layer = ref.current;
       if (!layer) return;
       const rect = layer.getBoundingClientRect();
-      // Petals begin gathered over both dates and scatter outward as this section enters view.
-      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.82 - rect.top) / (rect.height * 0.72 + window.innerHeight * 0.42)));
-      layer.style.setProperty("--scatter-progress", String(progress));
+      // Begin as the floral veil reaches the viewport, then send every petal
+      // beyond the viewport edges so both date cards are completely clear.
+      const progress = Math.max(0, Math.min(1,
+        (window.innerHeight * 0.78 - rect.top) / Math.max(1, rect.height * 0.62)
+      ));
+      const radius = Math.hypot(window.innerWidth, window.innerHeight) * 1.25;
       layer.querySelectorAll<HTMLElement>(".scatter-petal").forEach((petal, index) => {
-        const angle = (index * 137.5) * Math.PI / 180;
-        const distance = 150 + (index % 4) * 48;
+        const angle = ((index * 137.508) - 90) * Math.PI / 180;
+        const distance = radius + (index % 4) * 55;
         const dx = Math.cos(angle) * distance;
-        const dy = Math.sin(angle) * distance - 70;
-        const rotation = (index % 2 ? 1 : -1) * (110 + index * 13);
-        petal.style.transform = `translate3d(${dx * progress}px, ${dy * progress}px, 0) rotate(${rotation * progress}deg)`;
-        petal.style.opacity = String(1 - progress * 0.18);
+        const dy = Math.sin(angle) * distance;
+        const rotation = (index % 2 ? 1 : -1) * (150 + (index % 5) * 38);
+        const drift = Math.sin(progress * Math.PI) * (index % 3 - 1) * 22;
+        petal.style.transform = `translate3d(${dx * progress + drift}px, ${dy * progress}px, 0) rotate(${rotation * progress}deg) scale(${1 - progress * 0.12})`;
+        petal.style.opacity = String(1 - Math.pow(progress, 1.35));
       });
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
-    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
-  const petals = Array.from({ length: 24 }, (_, i) => i);
+
+  // Deliberately varied positions, sizes and angles create a loose, natural veil.
+  const petals = [
+    [3, 7, 54, 0], [15, 2, 43, 2], [28, 12, 62, 1], [42, 1, 48, 3],
+    [56, 9, 58, 0], [70, 2, 45, 2], [84, 10, 60, 1], [96, 3, 42, 3],
+    [8, 31, 46, 1], [22, 27, 58, 3], [38, 35, 44, 0], [53, 28, 64, 2],
+    [68, 36, 47, 1], [82, 29, 56, 0], [94, 38, 45, 3],
+    [2, 60, 57, 2], [17, 69, 44, 0], [32, 57, 61, 1], [48, 68, 46, 3],
+    [63, 59, 55, 2], [78, 68, 43, 0], [92, 60, 60, 1],
+    [10, 88, 46, 3], [27, 91, 57, 2], [45, 86, 43, 1], [61, 94, 54, 0],
+    [77, 88, 47, 3], [94, 92, 58, 2]
+  ];
   return <div className="petal-scatter" ref={ref} aria-hidden="true">
-    {petals.map(i => <span className={`scatter-petal scatter-petal-${i + 1} petal-tone-${i % 4}`} key={i} />)}
+    {petals.map(([left, top, size, tone], index) => <span
+      className={`scatter-petal petal-tone-${tone}`}
+      key={index}
+      style={{ left: `${left}%`, top: `${top}%`, width: `${size}px`, height: `${size * 1.38}px`, transform: `rotate(${(index * 31) % 70 - 35}deg)` }}
+    />)}
   </div>;
 }
 
@@ -165,7 +187,7 @@ export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const unlockTimer = useRef<number | null>(null);
-  const musicStarting = useRef(false);
+  const openedOnce = useRef(false);
   const [opened, setOpened] = useState(false);
   const [scrollEnabled, setScrollEnabled] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -181,34 +203,25 @@ export default function App() {
     if (unlockTimer.current !== null) window.clearTimeout(unlockTimer.current);
   }, []);
 
-  const startMusic = () => {
-    const audio = audioRef.current;
-    if (!audio || !audio.paused || musicStarting.current) return;
-    audio.muted = false;
-    audio.volume = 1;
-    musicStarting.current = true;
-    // Retry on the first real user gesture; this is important on iOS Safari.
-    audio.play().then(() => setMuted(false)).catch(() => setMuted(true)).finally(() => { musicStarting.current = false; });
-  };
-
-  useEffect(() => {
-    const handleFirstTap = () => startMusic();
-    document.addEventListener("pointerdown", handleFirstTap, true);
-    document.addEventListener("touchstart", handleFirstTap, { capture: true, passive: true });
-    return () => {
-      document.removeEventListener("pointerdown", handleFirstTap, true);
-      document.removeEventListener("touchstart", handleFirstTap, true);
-    };
-  }, []);
 
   const open = () => {
-    if (opened) return;
-    startMusic();
+    if (openedOnce.current) return;
+    openedOnce.current = true;
+    // Both play() calls happen synchronously in the same opening gesture.
+    // This is important for iOS Safari, which may reject delayed audio playback.
+    const audio = audioRef.current;
     const video = videoRef.current;
+    if (audio) {
+      audio.muted = false;
+      audio.volume = 1;
+      audio.currentTime = 0;
+      void audio.play().catch(() => undefined);
+    }
     if (video) {
       video.currentTime = 0;
-      video.play().catch(() => undefined);
+      void video.play().catch(() => undefined);
     }
+    setMuted(false);
     setOpened(true);
     unlockTimer.current = window.setTimeout(() => setScrollEnabled(true), 3000);
   };
@@ -244,7 +257,7 @@ export default function App() {
       }
     }}>{muted ? <VolumeX /> : <Volume2 />}</button>}
 
-    <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
+    <section className={`entry ${opened ? "playing" : ""}`} id="top" onPointerDown={open} onClick={open} aria-label="Tap anywhere to open the wedding invitation">
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
       <video ref={videoRef} className="entry-video" src={OPENING_VIDEO} playsInline preload="auto" controls={false} disablePictureInPicture />
       {!opened && <button className="tap-open" onClick={event => { event.stopPropagation(); open(); }}>Tap seal to open</button>}
@@ -321,19 +334,19 @@ export default function App() {
           </div>
         </article>
         <article className="venue-card" data-reveal>
-          <span className="venue-type">WEDDING · 23 JANUARY</span>
-          <h3>Saryu Mahal</h3><p>Jagatpura, Jaipur, Rajasthan – 302017</p>
-          <div className="venue-links">
-            <a href={weddingGoogle} target="_blank" rel="noreferrer"><MapPin size={15} /> Google Maps</a>
-            <a href={weddingApple} target="_blank" rel="noreferrer"><MapPin size={15} /> Apple Maps</a>
-          </div>
-        </article>
-        <article className="venue-card" data-reveal>
           <span className="venue-type">GHURCHARI · BARAAT DEPARTURE</span>
           <h3>Hotel Mayura Palace</h3><p>Jaipur, Rajasthan · Venue for Ghurchari and Departure of Baraat</p>
           <div className="venue-links">
             <a href={baraatGoogle} target="_blank" rel="noreferrer"><MapPin size={15} /> Google Maps</a>
             <a href={baraatApple} target="_blank" rel="noreferrer"><MapPin size={15} /> Apple Maps</a>
+          </div>
+        </article>
+        <article className="venue-card" data-reveal>
+          <span className="venue-type">WEDDING · 23 JANUARY</span>
+          <h3>Saryu Mahal</h3><p>Jagatpura, Jaipur, Rajasthan – 302017</p>
+          <div className="venue-links">
+            <a href={weddingGoogle} target="_blank" rel="noreferrer"><MapPin size={15} /> Google Maps</a>
+            <a href={weddingApple} target="_blank" rel="noreferrer"><MapPin size={15} /> Apple Maps</a>
           </div>
         </article>
       </div>
@@ -359,4 +372,77 @@ export default function App() {
     </section>
     <footer className="footer">MADE WITH LOVE <Heart size={12} fill="currentColor" /> FOR ABHAY &amp; SEJAL</footer>
   </main>;
+}
+
+
+/* Save-the-date floral veil: individual soft, realistic petals with a full outward scatter. */
+.date-reveal-wrap {
+  position: relative !important;
+  isolation: isolate;
+}
+.date-reveal-wrap .date-pair {
+  position: relative;
+  z-index: 1;
+}
+.petal-scatter {
+  --scatter-progress: 0;
+  position: absolute !important;
+  z-index: 6 !important;
+  inset: -18px -2vw -18px !important;
+  overflow: visible !important;
+  pointer-events: none;
+  border: 0 !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+.scatter-petal {
+  position: absolute;
+  display: block;
+  border: 1px solid #fff7ed9c;
+  border-radius: 8% 92% 12% 88% / 12% 78% 22% 88%;
+  transform-origin: 50% 75%;
+  box-shadow: inset 2px 3px 7px #fff9, inset -3px -5px 8px #57202a20, 0 5px 11px #21080d22;
+  transition: transform 1.05s cubic-bezier(.18,.72,.2,1), opacity .72s ease;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.scatter-petal::before {
+  content: "";
+  position: absolute;
+  left: 49%;
+  top: 9%;
+  height: 78%;
+  width: 1px;
+  border-radius: 50%;
+  background: linear-gradient(transparent, #8d55524d 34%, #fffaf0a8 52%, transparent);
+  transform: rotate(7deg);
+}
+.scatter-petal::after {
+  content: "";
+  position: absolute;
+  inset: 20% 24% 26% 22%;
+  border-left: 1px solid #fff8ed66;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+.scatter-petal.petal-tone-0 {
+  background: radial-gradient(ellipse at 30% 22%, #fff8f0 0%, #efcfc5 34%, #d69a98 72%, #ad6a72 100%);
+}
+.scatter-petal.petal-tone-1 {
+  background: radial-gradient(ellipse at 30% 22%, #fff9e9 0%, #ead9b2 36%, #c9aa70 74%, #9a7948 100%);
+}
+.scatter-petal.petal-tone-2 {
+  background: radial-gradient(ellipse at 30% 22%, #fffdf5 0%, #f0e7d8 38%, #d4c5b0 76%, #a99783 100%);
+}
+.scatter-petal.petal-tone-3 {
+  background: radial-gradient(ellipse at 30% 22%, #fff5ef 0%, #e7c0bd 36%, #c98288 74%, #984d5a 100%);
+}
+@media (max-width: 700px) {
+  .petal-scatter { inset: -18px -3vw -18px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scatter-petal { transition: none !important; }
 }

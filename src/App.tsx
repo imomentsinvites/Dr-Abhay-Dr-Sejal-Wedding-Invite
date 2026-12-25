@@ -161,9 +161,10 @@ export default function App() {
     if (audio) {
       audio.muted = false;
       audio.volume = 0.75;
-      audio.currentTime = 0;
-      // Start audio directly inside the user's first tap, not in an effect.
-      void audio.play().then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false));
+      // Start playback directly in the trusted click handler. Avoid setting
+      // currentTime before iOS Safari has loaded media metadata; that can
+      // interrupt the first play() request on some iPhones.
+      void audio.play().catch(() => setMusicPlaying(false));
     }
     if (video) {
       video.currentTime = 0;
@@ -221,7 +222,7 @@ export default function App() {
       }}
     >{musicPlaying ? <Volume2 /> : <VolumeX />}</button>}
 
-    <section className={`entry ${opened ? "playing" : ""}`} id="top" onPointerDown={open} onClick={open} aria-label="Tap anywhere to open the wedding invitation">
+    <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
       <video ref={videoRef} className="entry-video" src={OPENING_VIDEO} playsInline preload="auto" controls={false} disablePictureInPicture />
       {!opened && <button className="tap-open" onClick={event => { event.stopPropagation(); open(); }}>Tap seal to open</button>}

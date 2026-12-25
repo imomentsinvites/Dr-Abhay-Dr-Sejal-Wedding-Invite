@@ -1134,11 +1134,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
   color: #f5dca1;
   font-size: 15px;
 }
-.curtain-reveal.is-visible .date-curtain-left { transform: translateX(-101%); }
-.curtain-reveal.is-visible .date-curtain-right { transform: translateX(101%); }
+.curtain-reveal.is-visible .date-curtain-left { transform: translateX(-101%); transition-delay: 1s; }
+.curtain-reveal.is-visible .date-curtain-right { transform: translateX(101%); transition-delay: 1s; }
 .curtain-reveal.is-visible .curtain-tassel {
   opacity: 0;
   transform: translate(-50%, -50%) scale(.6);
+  transition-delay: 1s;
 }
 .sound-toggle {
   width: 54px;

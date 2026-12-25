@@ -161,12 +161,14 @@ export default function App() {
     if (audio) {
       audio.muted = false;
       audio.volume = 0.75;
-      // Start playback directly in the trusted click handler. Avoid setting
-      // currentTime before iOS Safari has loaded media metadata; that can
-      // interrupt the first play() request on some iPhones.
-      void audio.play().catch(() => setMusicPlaying(false));
+      // Keep this play() call inside the opening tap so iOS Safari treats it
+      // as a user-initiated playback request.
+      void audio.play().then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false));
     }
     if (video) {
+      // The opening clip must be silent so it cannot take audio focus from
+      // the background music on iPhone Safari.
+      video.muted = true;
       video.currentTime = 0;
       void video.play().catch(() => undefined);
     }

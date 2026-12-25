@@ -52,59 +52,6 @@ function RevealObserver() {
 
 
 
-function PetalScatter() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const update = () => {
-      const layer = ref.current;
-      if (!layer) return;
-      const rect = layer.getBoundingClientRect();
-      // Begin as the floral veil reaches the viewport, then send every petal
-      // beyond the viewport edges so both date cards are completely clear.
-      const progress = Math.max(0, Math.min(1,
-        (window.innerHeight * 0.78 - rect.top) / Math.max(1, rect.height * 0.62)
-      ));
-      const radius = Math.hypot(window.innerWidth, window.innerHeight) * 1.25;
-      layer.querySelectorAll<HTMLElement>(".scatter-petal").forEach((petal, index) => {
-        const angle = ((index * 137.508) - 90) * Math.PI / 180;
-        const distance = radius + (index % 4) * 55;
-        const dx = Math.cos(angle) * distance;
-        const dy = Math.sin(angle) * distance;
-        const rotation = (index % 2 ? 1 : -1) * (150 + (index % 5) * 38);
-        const drift = Math.sin(progress * Math.PI) * (index % 3 - 1) * 22;
-        petal.style.transform = `translate3d(${dx * progress + drift}px, ${dy * progress}px, 0) rotate(${rotation * progress}deg) scale(${1 - progress * 0.12})`;
-        petal.style.opacity = String(1 - Math.pow(progress, 1.35));
-      });
-    };
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    update();
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  // Deliberately varied positions, sizes and angles create a loose, natural veil.
-  const petals = [
-    [3, 7, 54, 0], [15, 2, 43, 2], [28, 12, 62, 1], [42, 1, 48, 3],
-    [56, 9, 58, 0], [70, 2, 45, 2], [84, 10, 60, 1], [96, 3, 42, 3],
-    [8, 31, 46, 1], [22, 27, 58, 3], [38, 35, 44, 0], [53, 28, 64, 2],
-    [68, 36, 47, 1], [82, 29, 56, 0], [94, 38, 45, 3],
-    [2, 60, 57, 2], [17, 69, 44, 0], [32, 57, 61, 1], [48, 68, 46, 3],
-    [63, 59, 55, 2], [78, 68, 43, 0], [92, 60, 60, 1],
-    [10, 88, 46, 3], [27, 91, 57, 2], [45, 86, 43, 1], [61, 94, 54, 0],
-    [77, 88, 47, 3], [94, 92, 58, 2]
-  ];
-  return <div className="petal-scatter" ref={ref} aria-hidden="true">
-    {petals.map(([left, top, size, tone], index) => <span
-      className={`scatter-petal petal-tone-${tone}`}
-      key={index}
-      style={{ left: `${left}%`, top: `${top}%`, width: `${size}px`, height: `${size * 1.38}px`, transform: `rotate(${(index * 31) % 70 - 35}deg)` }}
-    />)}
-  </div>;
-}
-
 function DateCard({ type, day, weekday, venue }: { type: string; day: string; weekday: string; venue: string }) {
   return <article className="date-card" data-reveal>
     <div className="date-card-content">
@@ -190,7 +137,7 @@ export default function App() {
   const openedOnce = useRef(false);
   const [opened, setOpened] = useState(false);
   const [scrollEnabled, setScrollEnabled] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [active, setActive] = useState("invite");
 
@@ -213,15 +160,15 @@ export default function App() {
     const video = videoRef.current;
     if (audio) {
       audio.muted = false;
-      audio.volume = 1;
+      audio.volume = 0.75;
       audio.currentTime = 0;
-      void audio.play().catch(() => undefined);
+      // Start audio directly inside the user's first tap, not in an effect.
+      void audio.play().then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false));
     }
     if (video) {
       video.currentTime = 0;
       void video.play().catch(() => undefined);
     }
-    setMuted(false);
     setOpened(true);
     unlockTimer.current = window.setTimeout(() => setScrollEnabled(true), 3000);
   };
@@ -247,15 +194,32 @@ export default function App() {
 
   return <main className="site">
     <RevealObserver />
-    <audio ref={audioRef} src={MUSIC} loop preload="auto" muted={muted} />
-    {opened && <button className="sound-toggle" aria-label="Toggle music" onClick={() => {
-      const next = !muted;
-      setMuted(next);
-      if (!next) {
+    <audio
+      ref={audioRef}
+      src={MUSIC}
+      loop
+      preload="auto"
+      onPlay={() => setMusicPlaying(true)}
+      onPause={() => setMusicPlaying(false)}
+      onEnded={() => setMusicPlaying(false)}
+    />
+    {opened && <button
+      className="sound-toggle"
+      aria-label={musicPlaying ? "Pause music" : "Play music"}
+      title={musicPlaying ? "Pause music" : "Play music"}
+      onClick={() => {
         const audio = audioRef.current;
-        if (audio) { audio.muted = false; audio.play().then(() => setMuted(false)).catch(() => setMuted(true)); }
-      }
-    }}>{muted ? <VolumeX /> : <Volume2 />}</button>}
+        if (!audio) return;
+        if (!audio.paused) {
+          audio.pause();
+          setMusicPlaying(false);
+        } else {
+          audio.muted = false;
+          audio.volume = 0.75;
+          void audio.play().then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false));
+        }
+      }}
+    >{musicPlaying ? <Volume2 /> : <VolumeX />}</button>}
 
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onPointerDown={open} onClick={open} aria-label="Tap anywhere to open the wedding invitation">
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
@@ -289,14 +253,18 @@ export default function App() {
 
     <section className="dates-section" id="dates">
       <div className="section-inner">
-        <span className="eyebrow" data-reveal>SAVE THE DATE</span>
+        <span className="eyebrow" data-reveal>MARK YOUR CALENDAR</span>
         <h2 className="script-heading" data-reveal>Two beautiful beginnings</h2>
-        <div className="date-reveal-wrap">
+        <div className="date-reveal-wrap curtain-reveal" data-reveal>
           <div className="date-pair">
             <DateCard type="ENGAGEMENT" day="17" weekday="SUNDAY" venue="Anand Regency · Hapur" />
             <DateCard type="WEDDING" day="23" weekday="SATURDAY" venue="Saryu Mahal · Jaipur" />
           </div>
-          <PetalScatter />
+          <div className="date-curtains" aria-hidden="true">
+            <span className="date-curtain date-curtain-left" />
+            <span className="date-curtain date-curtain-right" />
+            <span className="curtain-tassel" />
+          </div>
         </div>
       </div>
     </section>

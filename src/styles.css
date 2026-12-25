@@ -1000,3 +1000,181 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .scatter-petal { transition: none !important; }
 }
+
+
+/* Mark Your Calendar — compact date keepsakes revealed by a scroll-triggered curtain. */
+.dates-section {
+  padding: 88px 22px 96px;
+  background:
+    radial-gradient(ellipse at 50% 10%, #64202d 0%, #45101c 54%, #300910 100%);
+}
+.dates-section .eyebrow {
+  color: #e4c98e;
+  font-size: 13px;
+  letter-spacing: 4.5px;
+}
+.dates-section .script-heading {
+  margin: 12px 0 28px;
+  font-size: clamp(48px, 6.8vw, 70px);
+}
+.date-reveal-wrap {
+  position: relative;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 0;
+  isolation: isolate;
+}
+.date-reveal-wrap .date-pair {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 30px);
+  margin: 0;
+  padding: 22px;
+}
+.date-reveal-wrap .date-card {
+  min-height: 205px;
+  padding: 23px 18px;
+  border: 1px solid #c6a365;
+  border-radius: 13px;
+  background:
+    linear-gradient(145deg, #fffaf0 0%, #f3e7d5 52%, #e9d7c0 100%);
+  box-shadow: 0 12px 28px #17060b38, inset 0 0 0 4px #fff9ed;
+}
+.date-card-content { color: #4b1721; }
+.date-kicker {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #98723b;
+}
+.date-display {
+  gap: 15px;
+  margin: 13px 0 7px;
+}
+.date-display > strong {
+  font-size: clamp(76px, 8vw, 94px);
+  line-height: .82;
+  color: #641d2c;
+}
+.date-display > span { gap: 6px; }
+.date-display b {
+  font-size: 16px;
+  letter-spacing: 2.5px;
+  color: #5b2930;
+}
+.date-display small {
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  color: #8b704b;
+}
+.date-place {
+  margin: 10px 0 0;
+  font-size: 18px;
+  line-height: 1.2;
+  color: #73584e;
+}
+
+/* The two fabric panels slide outwards only when the section scrolls into view. */
+.date-curtains {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 17px;
+  transition: visibility 0s linear 1.25s;
+}
+.date-curtain {
+  position: relative;
+  display: block;
+  min-width: 0;
+  background:
+    radial-gradient(ellipse at 50% 48%, #762c3b22 0 20%, transparent 62%),
+    repeating-linear-gradient(90deg, #ffffff08 0 2px, #25070d16 3px 5px, transparent 7px 13px),
+    linear-gradient(100deg, #3a0b16 0%, #692231 18%, #8a3b4b 48%, #65202e 78%, #390b16 100%);
+  box-shadow: inset 0 0 0 1px #d9b66e88, inset 0 0 0 7px #f4dfb322;
+  transition: transform 1.35s cubic-bezier(.22,.75,.18,1);
+}
+.date-curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0 9px;
+  border-left: 1px solid #e4c98b55;
+  border-right: 1px solid #e4c98b55;
+  background: linear-gradient(90deg, #ffffff0b, transparent 24%, #1c050a1c 55%, #ffffff0a);
+}
+.date-curtain-left {
+  transform-origin: left center;
+  border-right: 1px solid #d6b477;
+}
+.date-curtain-right {
+  transform-origin: right center;
+  border-left: 1px solid #d6b477;
+}
+.curtain-tassel {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(#f2d99c, #a87c3d);
+  box-shadow: 0 0 8px #f3d99c88;
+  transition: opacity .35s ease, transform .45s ease;
+}
+.curtain-tassel::after {
+  content: "✦";
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  transform: translateX(-50%);
+  color: #f5dca1;
+  font-size: 15px;
+}
+.curtain-reveal.is-visible .date-curtain-left { transform: translateX(-101%); }
+.curtain-reveal.is-visible .date-curtain-right { transform: translateX(101%); }
+.curtain-reveal.is-visible .curtain-tassel {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.6);
+}
+.sound-toggle {
+  width: 54px;
+  height: 54px;
+  border: 1px solid #f0d69a;
+  background: linear-gradient(145deg, #e8c77f, #c99b4d);
+  color: #3b0b14;
+  box-shadow: 0 8px 25px #16050a66;
+}
+.sound-toggle:focus-visible {
+  outline: 2px solid #fff2d4;
+  outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+  .dates-section { padding: 72px 15px 80px; }
+  .dates-section .eyebrow { font-size: 11px; letter-spacing: 3px; }
+  .dates-section .script-heading { font-size: 49px; margin-bottom: 23px; }
+  .date-reveal-wrap .date-pair {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding: 14px;
+  }
+  .date-reveal-wrap .date-card {
+    min-height: 165px;
+    padding: 17px 12px;
+    border-radius: 11px;
+  }
+  .date-display { margin: 9px 0 5px; gap: 13px; }
+  .date-display > strong { font-size: 75px; }
+  .date-display b { font-size: 14px; }
+  .date-display small { font-size: 10px; }
+  .date-place { font-size: 16px; margin-top: 7px; }
+  .date-curtains { border-radius: 13px; }
+  .date-curtain { background-size: auto, 9px 100%, auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .date-curtain, .curtain-tassel { transition-duration: .01ms; }
+}

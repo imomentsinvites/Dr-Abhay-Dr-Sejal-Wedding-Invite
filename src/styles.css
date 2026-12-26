@@ -1858,3 +1858,118 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   .timeline-moving-pearl { width: 15px; height: 15px; }
   .event-emblem { width: 27px; height: 27px; margin-bottom: 5px; }
 }
+
+/* Requested final layout refinements */
+.nav-bar {
+  position: fixed !important;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  width: min(94%, 940px);
+  min-height: 66px;
+  height: 66px;
+  margin: 0;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(67, 31, 31, .93);
+  box-shadow: 0 12px 30px #16060b42;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.nav-monogram {
+  flex: 0 0 45px;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+}
+.nav-links { justify-content: space-around; gap: clamp(4px, 1.4vw, 16px); }
+.nav-links a {
+  padding: 10px clamp(8px, 1.5vw, 15px);
+  font-size: clamp(9px, 1vw, 11px);
+  letter-spacing: clamp(.7px, .13vw, 1.5px);
+}
+
+.dates-countdown-group {
+  background: radial-gradient(ellipse at 50% 0%, #551522 0%, #390c15 58%, #2b080f 100%);
+}
+.dates-countdown-group .dates-section,
+.dates-countdown-group .countdown-section {
+  background: transparent !important;
+}
+.dates-countdown-group .dates-section { padding-bottom: 42px; }
+.dates-countdown-group .countdown-section { padding-top: 38px; }
+.countdown-panel { padding-top: 18px; padding-bottom: 24px; }
+.countdown-panel .script-heading { margin-bottom: 15px; }
+.countdown { transform: translateY(-3px); }
+.count-unit span {
+  background: transparent !important;
+  color: #d9bd88 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  margin-top: 8px;
+}
+
+/* Timeline illustrations sit on the far side of the central rail, outside the cards. */
+.timeline-event { overflow: visible; }
+.timeline-event > .event-emblem {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 43px;
+  height: 43px;
+  margin: 0;
+  transform: translateY(-50%);
+  color: #c5a66a;
+  filter: drop-shadow(0 2px 5px #17060b70);
+}
+.timeline-event.left > .event-emblem { right: -82px; }
+.timeline-event.right > .event-emblem { left: -82px; }
+.timeline-event-card { position: relative; z-index: 1; }
+.timeline-moving-pearl { transition: opacity .2s ease, transform .08s linear !important; }
+
+.rsvp-thankyou-group {
+  background: radial-gradient(ellipse at 50% 0%, #4a1720 0%, #310a12 55%, #21060b 100%);
+}
+.rsvp-thankyou-group .rsvp-section,
+.rsvp-thankyou-group .thankyou-section {
+  background: transparent !important;
+}
+.rsvp-thankyou-group .rsvp-section { padding-bottom: 34px; }
+.rsvp-thankyou-group .thankyou-section { padding-top: 34px; }
+.rsvp-thankyou-group .thankyou-frame {
+  background: rgba(33, 6, 11, .22);
+}
+
+@media (max-width: 700px) {
+  .nav-bar {
+    top: max(7px, env(safe-area-inset-top));
+    width: calc(100% - 22px);
+    min-height: 57px;
+    height: 57px;
+    padding: 5px 8px;
+    gap: 7px;
+  }
+  .nav-monogram { flex-basis: 37px; width: 37px; height: 37px; }
+  .nav-monogram .monogram-a, .nav-monogram .monogram-s { font-size: 18px; }
+  .nav-monogram .monogram-amp { font-size: 12px; }
+  .nav-links { flex: 1 1 0; width: calc(100% - 43px); gap: 1px; }
+  .nav-links a {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 9px 2px;
+    font-size: clamp(7px, 1.9vw, 8.5px);
+    letter-spacing: .15px;
+  }
+  .dates-countdown-group .dates-section { padding-bottom: 30px; }
+  .dates-countdown-group .countdown-section { padding-top: 28px; padding-bottom: 42px; }
+  .countdown-panel { padding: 17px 12px 22px; }
+  .countdown { transform: translateY(-4px); }
+  .count-unit span { font-size: 6.8px; letter-spacing: .5px; }
+  .timeline-event > .event-emblem { width: 30px; height: 30px; }
+  .timeline-event.left > .event-emblem { right: -47px; }
+  .timeline-event.right > .event-emblem { left: -47px; }
+  .timeline-event-card { width: min(100%, 100%); }
+  .rsvp-thankyou-group .rsvp-section { padding-bottom: 24px; }
+  .rsvp-thankyou-group .thankyou-section { padding-top: 24px; }
+}

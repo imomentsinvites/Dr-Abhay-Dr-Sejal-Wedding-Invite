@@ -112,17 +112,19 @@ function Gallery() {
   </div>;
 }
 
-function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" }) {
+function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" | "horse" | "wedding" }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.45, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return <svg className={`event-emblem event-emblem-${kind}`} viewBox="0 0 48 48" aria-hidden="true">
     {kind === "rings" && <g {...common}><circle cx="19" cy="26" r="10"/><circle cx="29" cy="26" r="10"/><path d="M14 11l5-5 5 5-5 5zM24 11l5-5 5 5-5 5z"/><path d="M19 16v-2M29 16v-2"/></g>}
     {kind === "cloche" && <g {...common}><path d="M8 32h32M11 32c0-10 6-17 13-17s13 7 13 17M21 12a3 3 0 1 1 6 0M6 36h36"/><path d="M24 15v-2"/></g>}
     {kind === "kalash" && <g {...common}><path d="M15 20h18l-2 19H17zM13 20h22M18 16h12M21 12h6M24 12V6M18 15c-3-2-4-5-4-7 4 1 7 3 8 7M30 15c3-2 4-5 4-7-4 1-7 3-8 7"/><path d="M20 27h8"/></g>}
     {kind === "dhol" && <g {...common}><path d="M11 17l25 8-4 12-25-8zM11 17l5-5 25 8-5 5M7 29l5-5M32 37l5-5M16 12l-4-4M23 15l-4-4M30 17l-4-4"/><path d="M18 19l-4 12M27 22l-4 12"/></g>}
+    {kind === "horse" && <g {...common}><path d="M8 36h31M12 35l2-12 8-5 7 2 4 8-2 7M19 18l-2-7 5 3 4-5 4 7-3 5M29 20l7-4 3 3-5 5M17 24l-5 2-3 7M23 35l-1 5M33 35l2 5"/><path d="M21 15l-2-5M28 16l4-4M23 23h.1"/></g>}
+    {kind === "wedding" && <g {...common}><path d="M9 38h30M13 35h22l-2-15H15zM18 20c0-5 3-8 6-8s6 3 6 8M24 12V6M18 8l6 4 6-4M15 26h18M19 31h10"/></g>}
   </svg>;
 }
 
-type TimelineEvent = { name: string; time: string; venue: string; icon: "rings" | "cloche" | "kalash" | "dhol"; subtitle?: string };
+type TimelineEvent = { name: string; time: string; venue: string; icon: "rings" | "cloche" | "kalash" | "dhol" | "horse" | "wedding"; subtitle?: string };
 
 function PearlTimeline() {
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -137,11 +139,14 @@ function PearlTimeline() {
         const pearl = timeline.querySelector<HTMLElement>(".timeline-moving-pearl");
         if (!pearl) return;
         const lineTop = 68;
-        const lineBottom = timeline.offsetHeight - 22;
+        const lineBottom = timeline.offsetHeight - 20;
         const anchorY = Math.round(window.innerHeight * 0.58);
-        const pearlRadius = pearl.offsetHeight / 2;
-        const y = anchorY - rect.top - pearlRadius;
-        const onLine = y >= lineTop + pearlRadius && y <= lineBottom - pearlRadius;
+        const pearlSize = pearl.offsetHeight;
+        const minY = lineTop;
+        const maxY = Math.max(minY, lineBottom - pearlSize);
+        const rawY = anchorY - rect.top - pearlSize / 2;
+        const y = Math.max(minY, Math.min(maxY, rawY));
+        const onLine = rawY >= minY && rawY <= maxY;
         const overDate = Array.from(timeline.querySelectorAll<HTMLElement>(".timeline-date")).some(date => {
           const dateRect = date.getBoundingClientRect();
           return anchorY >= dateRect.top - 12 && anchorY <= dateRect.bottom + 12;
@@ -167,13 +172,13 @@ function PearlTimeline() {
     { name: "Sagai", subtitle: "Followed by Dinner", time: "06:00 PM", venue: "Anand Regency, Hapur", icon: "cloche" as const },
   ];
   const wedding: TimelineEvent[] = [
-    { name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace", icon: "kalash" as const },
-    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "dhol" as const },
+    { name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace", icon: "horse" as const },
+    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "wedding" as const },
   ];
   const renderGroup = (events: TimelineEvent[], className: string) => <div className={`timeline-events ${className}`}>
     {events.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
+      <EventIcon kind={event.icon} />
       <div className="timeline-event-card">
-        <EventIcon kind={event.icon} />
         <span className="timeline-event-date">{className === "engagement-events" ? "17 JAN 2027" : "23 JAN 2027"}</span>
         <span className="timeline-time">{event.time}</span>
         <h4>{event.name}{"subtitle" in event && event.subtitle && <><br /><small>{event.subtitle}</small></>}</h4>
@@ -297,6 +302,14 @@ export default function App() {
       }}
     >{musicPlaying ? <Volume2 /> : <VolumeX />}</button>}
 
+    <nav className="nav-bar"><a className="nav-monogram" href="#top" aria-label="Abhay and Sejal"><span className="monogram-a">A</span><span className="monogram-amp">&amp;</span><span className="monogram-s">S</span></a>
+      <div className="nav-links">
+        {[["invite", "INVITE"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["timeline", "TIMELINE"]].map(([id, label]) =>
+          <a key={id} className={active === id ? "active" : ""} href={`#${id}`}>{label}</a>
+        )}
+      </div>
+    </nav>
+
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
       <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} playsInline preload="auto" controls={false} disablePictureInPicture onEnded={() => {
@@ -310,13 +323,7 @@ export default function App() {
       {scrollEnabled && <a className="entry-scroll" href="#invite">Scroll down <ArrowDown size={18} /></a>}
     </section>
 
-    <nav className="nav-bar"><a className="nav-monogram" href="#top" aria-label="Abhay and Sejal"><span className="monogram-a">A</span><span className="monogram-amp">&amp;</span><span className="monogram-s">S</span></a>
-      <div className="nav-links">
-        {[["invite", "INVITE"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["timeline", "TIMELINE"]].map(([id, label]) =>
-          <a key={id} className={active === id ? "active" : ""} href={`#${id}`}>{label}</a>
-        )}
-      </div>
-    </nav>
+
 
     <section className="invitation section-ivory" id="invite">
       <div className="invitation-card">
@@ -338,6 +345,7 @@ export default function App() {
       </div>
     </section>
 
+    <div className="dates-countdown-group">
     <section className="dates-section" id="dates">
       <div className="section-inner">
         <span className="eyebrow" data-reveal>MARK YOUR CALENDAR</span>
@@ -356,6 +364,7 @@ export default function App() {
       <Countdown />
     </section>
 
+    </div>
     <section className="memories-section section-ivory" id="album">
       <span className="eyebrow captured-label" data-reveal>CAPTURED MOMENTS</span>
       <h2 className="script-heading gold-script" data-reveal>Glimpses of Love</h2>
@@ -393,6 +402,7 @@ export default function App() {
       </div>
     </section>
 
+    <div className="rsvp-thankyou-group">
     <section className="rsvp-section" id="rsvp">
       <div className="rsvp-frame">
         <h2 className="script-heading" data-reveal>R S V P</h2>
@@ -422,6 +432,7 @@ export default function App() {
         <a className="back-to-top" href="#top">↑ &nbsp; BACK TO TOP</a>
       </div>
     </section>
+    </div>
     <footer className="footer">MADE WITH LOVE <Heart size={12} fill="currentColor" /> FOR ABHAY &amp; SEJAL</footer>
   </main>;
 }

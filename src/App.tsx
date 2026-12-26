@@ -97,7 +97,7 @@ function Gallery() {
   };
   const cancelPointer = () => { pointerStart.current = null; };
   return <div className="gallery-shell" data-reveal>
-    <div className="gallery-stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onPointerLeave={cancelPointer} aria-label=" left or right to browse the photo gallery">
+    <div className="gallery-stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onPointerLeave={cancelPointer} aria-label="Swipe left or right to browse the photo gallery">
       {memories.map((file, index) => {
         let offset = index - activeIndex;
         if (offset > memories.length / 2) offset -= memories.length;
@@ -113,6 +113,8 @@ function Gallery() {
 }
 
 function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" | "horse" | "wedding" }) {
+  if (kind === "horse") return <img className="event-emblem event-emblem-horse flaticon-emblem" src="https://cdn-icons-png.flaticon.com/512/15374/15374551.png" alt="" aria-hidden="true" />;
+  if (kind === "wedding") return <img className="event-emblem event-emblem-wedding flaticon-emblem" src="https://cdn-icons-png.flaticon.com/512/4165/4165189.png" alt="" aria-hidden="true" />;
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.45, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return <svg className={`event-emblem event-emblem-${kind}`} viewBox="0 0 48 48" aria-hidden="true">
     {kind === "rings" && <g {...common}><circle cx="19" cy="26" r="10"/><circle cx="29" cy="26" r="10"/><path d="M14 11l5-5 5 5-5 5zM24 11l5-5 5 5-5 5z"/><path d="M19 16v-2M29 16v-2"/></g>}
@@ -138,14 +140,16 @@ function PearlTimeline() {
         const rect = timeline.getBoundingClientRect();
         const pearl = timeline.querySelector<HTMLElement>(".timeline-moving-pearl");
         if (!pearl) return;
-        const lineTop = 68;
-        const lineBottom = timeline.offsetHeight - 20;
-        const anchorY = Math.round(window.innerHeight * 0.58);
+        // The pearl's centre must travel exactly between the two ends of the CSS rail.
+        const railStart = 68;
+        const railEnd = timeline.clientHeight - 20;
         const pearlSize = pearl.offsetHeight || 17;
+        const minTop = railStart - pearlSize / 2;
+        const maxTop = Math.max(minTop, railEnd - pearlSize / 2);
+        const anchorY = Math.round(window.innerHeight * 0.58);
         const rawTop = anchorY - rect.top - pearlSize / 2;
-        const maxTop = Math.max(lineTop, lineBottom - pearlSize);
-        const top = Math.max(lineTop, Math.min(maxTop, rawTop));
-        const onLine = rawTop >= lineTop && rawTop <= maxTop;
+        const top = Math.max(minTop, Math.min(maxTop, rawTop));
+        const onLine = rawTop >= minTop && rawTop <= maxTop;
         const overDate = Array.from(timeline.querySelectorAll<HTMLElement>(".timeline-date")).some(date => {
           const dateRect = date.getBoundingClientRect();
           return anchorY >= dateRect.top - 12 && anchorY <= dateRect.bottom + 12;
@@ -173,7 +177,7 @@ function PearlTimeline() {
   ];
   const wedding: TimelineEvent[] = [
     { name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace", icon: "horse" as const },
-    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "dhol" as const },
+    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "wedding" as const },
   ];
   const renderGroup = (events: TimelineEvent[], className: string) => <div className={`timeline-events ${className}`}>
     {events.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
@@ -192,6 +196,7 @@ function PearlTimeline() {
     {renderGroup(engagement, "engagement-events")}
     <div className="timeline-date wedding-date" data-reveal><span className="timeline-date-label">SATURDAY</span><h3>23 <em>January</em> 2027</h3><p>WEDDING · SARYU MAHAL</p></div>
     {renderGroup(wedding, "wedding-events")}
+    <p className="icon-attribution">Horse and wedding illustrations by <a href="https://www.flaticon.com/" target="_blank" rel="noreferrer">Flaticon</a></p>
   </div>;
 }
 

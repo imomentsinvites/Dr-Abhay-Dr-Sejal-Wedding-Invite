@@ -2106,3 +2106,76 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   .timeline-event.left > .event-emblem { right: -73px !important; }
   .timeline-event.right > .event-emblem { left: -73px !important; }
 }
+
+
+/* Final requested refinements: icons centred in the opposite-side visual field. */
+.timeline-event > .event-emblem {
+  top: 50% !important;
+  width: 48px !important;
+  height: 48px !important;
+  margin: 0 !important;
+  transform: translate(50%, -50%) !important;
+  object-fit: contain;
+}
+.timeline-event.left > .event-emblem {
+  right: calc(-50% - 24px) !important;
+  left: auto !important;
+}
+.timeline-event.right > .event-emblem {
+  left: calc(-50% - 24px) !important;
+  right: auto !important;
+  transform: translate(-50%, -50%) !important;
+}
+.timeline-event > .flaticon-emblem {
+  filter: brightness(0) saturate(100%) invert(76%) sepia(26%) saturate(550%) hue-rotate(2deg) brightness(91%) contrast(87%)
+          drop-shadow(0 2px 4px #17060b55);
+}
+.icon-attribution {
+  margin: 2px 0 0;
+  text-align: center;
+  color: #c7aa78;
+  font: 400 8px Montserrat, sans-serif;
+  letter-spacing: .35px;
+  opacity: .72;
+}
+.icon-attribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* A subtle raised, dimensional finish for the Countdown to Forever panel. */
+.countdown-panel {
+  position: relative;
+  transform: perspective(1100px) rotateX(1deg) translateY(-1px);
+  border: 1px solid rgba(231, 203, 151, .72);
+  box-shadow:
+    0 3px 0 rgba(27, 6, 12, .48),
+    0 9px 0 rgba(30, 7, 13, .18),
+    0 22px 38px rgba(13, 3, 7, .34),
+    inset 0 1px 0 rgba(255, 248, 229, .34),
+    inset 0 -2px 0 rgba(18, 4, 9, .20);
+}
+.countdown-panel::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.09), transparent 38%, rgba(12,3,7,.08));
+}
+.countdown-panel .script-heading,
+.countdown-panel .countdown,
+.countdown-panel .calendar-actions {
+  position: relative;
+  z-index: 1;
+}
+.countdown { transform: translateY(-5px) !important; }
+.count-unit span {
+  color: #6c2432 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+@media (max-width: 700px) {
+  .timeline-event > .event-emblem { width: 36px !important; height: 36px !important; }
+  .timeline-event.left > .event-emblem { right: calc(-50% - 18px) !important; }
+  .timeline-event.right > .event-emblem { left: calc(-50% - 18px) !important; }
+  .countdown-panel { transform: perspective(900px) rotateX(.5deg) translateY(-1px); }
+}

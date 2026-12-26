@@ -119,8 +119,8 @@ function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" | "h
     {kind === "cloche" && <g {...common}><path d="M8 32h32M11 32c0-10 6-17 13-17s13 7 13 17M21 12a3 3 0 1 1 6 0M6 36h36"/><path d="M24 15v-2"/></g>}
     {kind === "kalash" && <g {...common}><path d="M15 20h18l-2 19H17zM13 20h22M18 16h12M21 12h6M24 12V6M18 15c-3-2-4-5-4-7 4 1 7 3 8 7M30 15c3-2 4-5 4-7-4 1-7 3-8 7"/><path d="M20 27h8"/></g>}
     {kind === "dhol" && <g {...common}><path d="M11 17l25 8-4 12-25-8zM11 17l5-5 25 8-5 5M7 29l5-5M32 37l5-5M16 12l-4-4M23 15l-4-4M30 17l-4-4"/><path d="M18 19l-4 12M27 22l-4 12"/></g>}
-    {kind === "horse" && <g {...common}><path d="M8 36h31M12 35l2-12 8-5 7 2 4 8-2 7M19 18l-2-7 5 3 4-5 4 7-3 5M29 20l7-4 3 3-5 5M17 24l-5 2-3 7M23 35l-1 5M33 35l2 5"/><path d="M21 15l-2-5M28 16l4-4M23 23h.1"/></g>}
-    {kind === "wedding" && <g {...common}><path d="M9 38h30M13 35h22l-2-15H15zM18 20c0-5 3-8 6-8s6 3 6 8M24 12V6M18 8l6 4 6-4M15 26h18M19 31h10"/></g>}
+    {kind === "horse" && <g {...common}><path d="M9 39h31M13 37l2-12 7-7 8 2 5 9-2 8M21 18l-2-8 5 4 5-5 5 8-4 5M30 22l7-4 3 4-6 5M16 26l-5 3-2 7M23 37l-1 3M33 37l2 3"/><path d="M18 12l-4-4m9 6-1-7m8 8 4-6M19 21l-4 5m13-4 5 4M24 24h.1"/><path d="M19 10l4 3 5-2 4 3"/></g>}
+    {kind === "wedding" && <g {...common}><path d="M7 29l19 6 3-9-19-6zM10 20l4-5 19 6-4 5M7 29l-2 5 19 7 2-6M29 26l5-10 4 2-4 12M34 16l3-6 3 2-2 6M15 18l-2-6m8 8-1-7m8 9 1-7"/><path d="M8 35l-2 3m18-2 2 3M35 30l4 3"/></g>}
   </svg>;
 }
 
@@ -141,17 +141,17 @@ function PearlTimeline() {
         const lineTop = 68;
         const lineBottom = timeline.offsetHeight - 20;
         const anchorY = Math.round(window.innerHeight * 0.58);
-        const pearlSize = pearl.offsetHeight;
-        const minY = lineTop;
-        const maxY = Math.max(minY, lineBottom - pearlSize);
-        const rawY = anchorY - rect.top - pearlSize / 2;
-        const y = Math.max(minY, Math.min(maxY, rawY));
-        const onLine = rawY >= minY && rawY <= maxY;
+        const pearlSize = pearl.offsetHeight || 17;
+        const rawTop = anchorY - rect.top - pearlSize / 2;
+        const maxTop = Math.max(lineTop, lineBottom - pearlSize);
+        const top = Math.max(lineTop, Math.min(maxTop, rawTop));
+        const onLine = rawTop >= lineTop && rawTop <= maxTop;
         const overDate = Array.from(timeline.querySelectorAll<HTMLElement>(".timeline-date")).some(date => {
           const dateRect = date.getBoundingClientRect();
           return anchorY >= dateRect.top - 12 && anchorY <= dateRect.bottom + 12;
         });
-        pearl.style.transform = `translate3d(-50%, ${Math.max(lineTop, Math.min(lineBottom, y))}px, 0)`;
+        pearl.style.top = `${top}px`;
+        pearl.style.transform = "translateX(-50%)";
         timeline.classList.toggle("pearl-hidden", !onLine || overDate);
       });
     };
@@ -173,7 +173,7 @@ function PearlTimeline() {
   ];
   const wedding: TimelineEvent[] = [
     { name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace", icon: "horse" as const },
-    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "wedding" as const },
+    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "dhol" as const },
   ];
   const renderGroup = (events: TimelineEvent[], className: string) => <div className={`timeline-events ${className}`}>
     {events.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
@@ -214,6 +214,14 @@ export default function App() {
   const [scrollEnabled, setScrollEnabled] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [active, setActive] = useState("invite");
+  const [navVisible, setNavVisible] = useState(false);
+
+  useEffect(() => {
+    const updateNav = () => setNavVisible(window.scrollY > window.innerHeight * 0.55);
+    window.addEventListener("scroll", updateNav, { passive: true });
+    updateNav();
+    return () => window.removeEventListener("scroll", updateNav);
+  }, []);
 
   useEffect(() => {
     document.body.classList.toggle("locked", !scrollEnabled);
@@ -302,6 +310,7 @@ export default function App() {
       }}
     >{musicPlaying ? <Volume2 /> : <VolumeX />}</button>}
 
+    {opened && navVisible && (
     <nav className="nav-bar"><a className="nav-monogram" href="#top" aria-label="Abhay and Sejal"><span className="monogram-a">A</span><span className="monogram-amp">&amp;</span><span className="monogram-s">S</span></a>
       <div className="nav-links">
         {[["invite", "INVITE"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["timeline", "TIMELINE"]].map(([id, label]) =>
@@ -309,6 +318,7 @@ export default function App() {
         )}
       </div>
     </nav>
+    )}
 
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />

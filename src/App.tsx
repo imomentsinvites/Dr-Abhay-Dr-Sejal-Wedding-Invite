@@ -194,7 +194,6 @@ function PearlTimeline() {
     {renderGroup(engagement, "engagement-events")}
     <div className="timeline-date wedding-date" data-reveal><span className="timeline-date-label">SATURDAY</span><h3>23 <em>January</em> 2027</h3><p>WEDDING · SARYU MAHAL</p></div>
     {renderGroup(wedding, "wedding-events")}
-    <p className="icon-attribution">Horse and wedding illustrations by <a href="https://www.flaticon.com/" target="_blank" rel="noreferrer">Flaticon</a></p>
   </div>;
 }
 

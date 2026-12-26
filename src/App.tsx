@@ -112,41 +112,68 @@ function Gallery() {
   </div>;
 }
 
+function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.45, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return <svg className={`event-emblem event-emblem-${kind}`} viewBox="0 0 48 48" aria-hidden="true">
+    {kind === "rings" && <g {...common}><circle cx="19" cy="26" r="10"/><circle cx="29" cy="26" r="10"/><path d="M14 11l5-5 5 5-5 5zM24 11l5-5 5 5-5 5z"/><path d="M19 16v-2M29 16v-2"/></g>}
+    {kind === "cloche" && <g {...common}><path d="M8 32h32M11 32c0-10 6-17 13-17s13 7 13 17M21 12a3 3 0 1 1 6 0M6 36h36"/><path d="M24 15v-2"/></g>}
+    {kind === "kalash" && <g {...common}><path d="M15 20h18l-2 19H17zM13 20h22M18 16h12M21 12h6M24 12V6M18 15c-3-2-4-5-4-7 4 1 7 3 8 7M30 15c3-2 4-5 4-7-4 1-7 3-8 7"/><path d="M20 27h8"/></g>}
+    {kind === "dhol" && <g {...common}><path d="M11 17l25 8-4 12-25-8zM11 17l5-5 25 8-5 5M7 29l5-5M32 37l5-5M16 12l-4-4M23 15l-4-4M30 17l-4-4"/><path d="M18 19l-4 12M27 22l-4 12"/></g>}
+  </svg>;
+}
+
+type TimelineEvent = { name: string; time: string; venue: string; icon: "rings" | "cloche" | "kalash" | "dhol"; subtitle?: string };
+
 function PearlTimeline() {
   const timelineRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline) return;
+    let frame = 0;
     const update = () => {
-      const timeline = timelineRef.current;
-      if (!timeline) return;
-      const rect = timeline.getBoundingClientRect();
-      const pearlStart = 68;
-      const travel = Math.max(0, timeline.offsetHeight - pearlStart - 22);
-      const y = Math.max(0, Math.min(travel, window.innerHeight * 0.62 - rect.top - pearlStart));
-      timeline.style.setProperty("--timeline-pearl-y", `${y}px`);
-      const pearlViewportY = rect.top + pearlStart + y;
-      const overDate = Array.from(timeline.querySelectorAll<HTMLElement>(".timeline-date")).some(date => {
-        const dateRect = date.getBoundingClientRect();
-        return pearlViewportY >= dateRect.top - 8 && pearlViewportY <= dateRect.bottom + 8;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = timeline.getBoundingClientRect();
+        const pearl = timeline.querySelector<HTMLElement>(".timeline-moving-pearl");
+        if (!pearl) return;
+        const lineTop = 68;
+        const lineBottom = timeline.offsetHeight - 22;
+        const anchorY = Math.round(window.innerHeight * 0.58);
+        const pearlRadius = pearl.offsetHeight / 2;
+        const y = anchorY - rect.top - pearlRadius;
+        const onLine = y >= lineTop + pearlRadius && y <= lineBottom - pearlRadius;
+        const overDate = Array.from(timeline.querySelectorAll<HTMLElement>(".timeline-date")).some(date => {
+          const dateRect = date.getBoundingClientRect();
+          return anchorY >= dateRect.top - 12 && anchorY <= dateRect.bottom + 12;
+        });
+        pearl.style.transform = `translate3d(-50%, ${Math.max(lineTop, Math.min(lineBottom, y))}px, 0)`;
+        timeline.classList.toggle("pearl-hidden", !onLine || overDate);
       });
-      timeline.classList.toggle("pearl-over-date", overDate);
     };
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(timeline);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
-    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+    return () => {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
-  const engagement = [
-    { name: "Ring Ceremony", time: "04:00 PM", venue: "Anand Regency, Hapur" },
-    { name: "Sagai", subtitle: "Followed by Dinner", time: "06:00 PM", venue: "Anand Regency, Hapur" },
+  const engagement: TimelineEvent[] = [
+    { name: "Ring Ceremony", time: "04:00 PM", venue: "Anand Regency, Hapur", icon: "rings" as const },
+    { name: "Sagai", subtitle: "Followed by Dinner", time: "06:00 PM", venue: "Anand Regency, Hapur", icon: "cloche" as const },
   ];
-  const wedding = [
-    { name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace" },
-    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace" },
+  const wedding: TimelineEvent[] = [
+    { name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace", icon: "kalash" as const },
+    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "dhol" as const },
   ];
-  const renderGroup = (events: typeof engagement, className: string) => <div className={`timeline-events ${className}`}>
-
+  const renderGroup = (events: TimelineEvent[], className: string) => <div className={`timeline-events ${className}`}>
     {events.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
       <div className="timeline-event-card">
+        <EventIcon kind={event.icon} />
         <span className="timeline-event-date">{className === "engagement-events" ? "17 JAN 2027" : "23 JAN 2027"}</span>
         <span className="timeline-time">{event.time}</span>
         <h4>{event.name}{"subtitle" in event && event.subtitle && <><br /><small>{event.subtitle}</small></>}</h4>
@@ -305,7 +332,6 @@ export default function App() {
         <div className="with-heart"><span /><Heart size={15} fill="currentColor" /><em>with</em><span /></div>
         <h1 className="couple-name" data-reveal>Dr. Sejal</h1>
         <p className="bride-parents" data-reveal>Daughter of Mrs. Rajni Tyagi &amp; Mr. Rajeev Kumar Tyagi</p>
-        <p className="bride-grandparents" data-reveal>Grand Daughter of Mrs. Kanta Tyagi &amp; Mr. Rajendra Kumar Tyagi</p>
         
         <div className="ornament-line bottom">✧</div>
         <p className="invitation-quote" data-reveal>“Join us for days of celebration, cherished traditions, laughter, and unforgettable memories as two hearts begin their forever.”</p>

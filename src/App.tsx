@@ -97,7 +97,7 @@ function Gallery() {
   };
   const cancelPointer = () => { pointerStart.current = null; };
   return <div className="gallery-shell" data-reveal>
-    <div className="gallery-stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onPointerLeave={cancelPointer} aria-label="Swipe left or right to browse the photo gallery">
+    <div className="gallery-stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onPointerLeave={cancelPointer} aria-label=" left or right to browse the photo gallery">
       {memories.map((file, index) => {
         let offset = index - activeIndex;
         if (offset > memories.length / 2) offset -= memories.length;
@@ -108,7 +108,7 @@ function Gallery() {
         </figure>;
       })}
     </div>
-    <p className="gallery-swipe-hint">SWIPE TO EXPLORE</p>
+    <p className="gallery-swipe-hint">MOMENTS TOGETHER</p>
   </div>;
 }
 

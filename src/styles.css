@@ -2118,11 +2118,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   object-fit: contain;
 }
 .timeline-event.left > .event-emblem {
-  right: calc(-50% - 24px) !important;
+  right: -50% !important;
   left: auto !important;
 }
 .timeline-event.right > .event-emblem {
-  left: calc(-50% - 24px) !important;
+  left: -50% !important;
   right: auto !important;
   transform: translate(-50%, -50%) !important;
 }
@@ -2175,7 +2175,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
 }
 @media (max-width: 700px) {
   .timeline-event > .event-emblem { width: 36px !important; height: 36px !important; }
-  .timeline-event.left > .event-emblem { right: calc(-50% - 18px) !important; }
-  .timeline-event.right > .event-emblem { left: calc(-50% - 18px) !important; }
+  .timeline-event.left > .event-emblem { right: -50% !important; }
+  .timeline-event.right > .event-emblem { left: -50% !important; }
   .countdown-panel { transform: perspective(900px) rotateX(.5deg) translateY(-1px); }
 }

@@ -121,8 +121,6 @@ function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" | "h
     {kind === "cloche" && <g {...common}><path d="M8 32h32M11 32c0-10 6-17 13-17s13 7 13 17M21 12a3 3 0 1 1 6 0M6 36h36"/><path d="M24 15v-2"/></g>}
     {kind === "kalash" && <g {...common}><path d="M15 20h18l-2 19H17zM13 20h22M18 16h12M21 12h6M24 12V6M18 15c-3-2-4-5-4-7 4 1 7 3 8 7M30 15c3-2 4-5 4-7-4 1-7 3-8 7"/><path d="M20 27h8"/></g>}
     {kind === "dhol" && <g {...common}><path d="M11 17l25 8-4 12-25-8zM11 17l5-5 25 8-5 5M7 29l5-5M32 37l5-5M16 12l-4-4M23 15l-4-4M30 17l-4-4"/><path d="M18 19l-4 12M27 22l-4 12"/></g>}
-    {kind === "horse" && <g {...common}><path d="M9 39h31M13 37l2-12 7-7 8 2 5 9-2 8M21 18l-2-8 5 4 5-5 5 8-4 5M30 22l7-4 3 4-6 5M16 26l-5 3-2 7M23 37l-1 3M33 37l2 3"/><path d="M18 12l-4-4m9 6-1-7m8 8 4-6M19 21l-4 5m13-4 5 4M24 24h.1"/><path d="M19 10l4 3 5-2 4 3"/></g>}
-    {kind === "wedding" && <g {...common}><path d="M7 29l19 6 3-9-19-6zM10 20l4-5 19 6-4 5M7 29l-2 5 19 7 2-6M29 26l5-10 4 2-4 12M34 16l3-6 3 2-2 6M15 18l-2-6m8 8-1-7m8 9 1-7"/><path d="M8 35l-2 3m18-2 2 3M35 30l4 3"/></g>}
   </svg>;
 }
 

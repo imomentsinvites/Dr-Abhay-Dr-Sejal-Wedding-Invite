@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  ArrowDown, ChevronLeft, ChevronRight, Heart, MapPin, Menu, Phone, Volume2,
+  ArrowDown, Heart, MapPin, Menu, Phone, Volume2,
   VolumeX, X
 } from "lucide-react";
 import "./styles.css";
@@ -9,8 +9,8 @@ const A = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 const ENVELOPE = A("images/entry-envelope.png");
 const OPENING_VIDEO = A("videos/opening-video.mp4");
 const MUSIC = A("audio/wedding-bg-music.mp3");
-const memories = ["memory-1.jpg", "memory-2.jpg", "memory-3.jpg", "memory-4.jpg"];
-const memoryCaptions = ["A beautiful beginning", "Moments to cherish", "Together, always", "Our story"];
+const memories = ["memory-1.jpg", "memory-2.jpg", "memory-3.jpg", "memory-4.jpg", "memory-5.jpg", "memory-6.jpg"];
+const memoryCaptions = ["A beautiful beginning", "Moments to cherish", "Together, always", "Our story", "A moment of joy", "Forever memories"];
 
 function useCountdown(target: string) {
   const [now, setNow] = useState(Date.now());
@@ -67,9 +67,21 @@ function DateCard({ type, day, weekday, venue }: { type: string; day: string; we
 
 function Gallery() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const pointerStart = useRef<number | null>(null);
   const move = (direction: number) => setActiveIndex(current => (current + direction + memories.length) % memories.length);
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerStart.current = event.clientX;
+  };
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (pointerStart.current === null) return;
+    const delta = event.clientX - pointerStart.current;
+    pointerStart.current = null;
+    if (Math.abs(delta) > 38) move(delta < 0 ? 1 : -1);
+  };
+  const cancelPointer = () => { pointerStart.current = null; };
   return <div className="gallery-shell" data-reveal>
-    <div className="gallery-stage">
+    <div className="gallery-stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onPointerLeave={cancelPointer} aria-label="Swipe left or right to browse the photo gallery">
       {memories.map((file, index) => {
         let offset = index - activeIndex;
         if (offset > memories.length / 2) offset -= memories.length;
@@ -79,12 +91,8 @@ function Gallery() {
           <figcaption><span className="gallery-tag">✧ A MOMENT TO REMEMBER</span><strong>{memoryCaptions[index]}</strong></figcaption>
         </figure>;
       })}
-      <button className="gallery-arrow gallery-prev" onClick={() => move(-1)} aria-label="Previous memory"><ChevronLeft /></button>
-      <button className="gallery-arrow gallery-next" onClick={() => move(1)} aria-label="Next memory"><ChevronRight /></button>
     </div>
-    <div className="gallery-dots" aria-label="Choose a memory">
-      {memories.map((file, index) => <button key={file} className={index === activeIndex ? "active" : ""} onClick={() => setActiveIndex(index)} aria-label={`Show memory ${index + 1}`} />)}
-    </div>
+    <p className="gallery-swipe-hint">SWIPE TO EXPLORE</p>
   </div>;
 }
 
@@ -192,8 +200,6 @@ export default function App() {
   const engagementApple = "https://maps.apple.com/?q=Anand+Regency,+Hapur,+Uttar+Pradesh+245101";
   const weddingGoogle = "https://www.google.com/maps/search/?api=1&query=Saryu+Mahal+Jagatpura+Jaipur+Rajasthan+302017";
   const weddingApple = "https://maps.apple.com/?q=Saryu+Mahal,+Jagatpura,+Jaipur,+Rajasthan+302017";
-  const baraatGoogle = "https://www.google.com/maps/search/?api=1&query=Hotel+Mayura+Palace+Jaipur+Rajasthan";
-  const baraatApple = "https://maps.apple.com/?q=Hotel+Mayura+Palace,+Jaipur,+Rajasthan";
 
   return <main className="site">
     <RevealObserver />
@@ -241,32 +247,34 @@ export default function App() {
     </nav>
 
     <section className="invitation section-ivory" id="invite">
-      <div className="ornament-line">✧</div>
-      <span className="eyebrow" data-reveal>WITH THE DIVINE BLESSINGS OF</span>
-      <p className="grandparents" data-reveal>Mrs. Kanta Tyagi &amp; Dr. Onkar Singh Tyagi</p>
-      <span className="sub-label" data-reveal>GRANDPARENTS OF THE GROOM</span>
-      <div className="family-copy" data-reveal><span className="family-ornament">✧ &nbsp; THE FAMILIES &nbsp; ✧</span><h3>Mrs. Nisha Tyagi &amp; Mr. Rajeev Tyagi</h3><p>cordially request the honour of your gracious presence and blessings on the auspicious occasion of the wedding celebrations of their beloved son</p></div>
-      <h1 className="couple-name" data-reveal>Dr. Abhay</h1>
-      <div className="with-heart"><span /><Heart size={15} fill="currentColor" /><em>with</em><span /></div>
-      <h1 className="couple-name" data-reveal>Dr. Sejal</h1>
-      <p className="bride-parents" data-reveal>Daughter of Mrs. Rajni Tyagi &amp; Mr. Rajeev Kumar Tyagi</p>
-      <div className="ornament-line bottom">✧</div>
-      <p className="invitation-quote" data-reveal>Join us for days of celebration, cherished traditions, laughter, and unforgettable memories as two hearts begin their forever.</p>
+      <div className="invitation-card">
+        <div className="ornament-line">✧</div>
+        <span className="eyebrow" data-reveal>WITH THE DIVINE BLESSINGS OF</span>
+        <p className="grandparents" data-reveal>Mrs. Kanta Tyagi &amp; Dr. Onkar Singh Tyagi</p>
+        <span className="sub-label" data-reveal>GRANDPARENTS OF THE GROOM</span>
+        <div className="family-copy" data-reveal>
+          <h3>Mrs. Nisha Tyagi &amp; Mr. Rajeev Tyagi</h3>
+          <p>cordially request the honour of your gracious presence and blessings on the auspicious occasion of the Wedding Celebrations of their beloved son</p>
+        </div>
+        <h1 className="couple-name" data-reveal>Dr. Abhay</h1>
+        <div className="with-heart"><span /><Heart size={15} fill="currentColor" /><em>with</em><span /></div>
+        <h1 className="couple-name" data-reveal>Dr. Sejal</h1>
+        <p className="bride-parents" data-reveal>Daughter of Mrs. Rajni Tyagi &amp; Mr. Rajeev Kumar Tyagi</p>
+        <p className="bride-grandparents" data-reveal>Grand Daughter of Mrs. Kanta Tyagi &amp; Mr. Rajendra Kumar Tyagi</p>
+        <span className="sub-label bride-grandparents-label" data-reveal>GRANDPARENTS OF THE BRIDE</span>
+        <div className="ornament-line bottom">✧</div>
+        <p className="invitation-quote" data-reveal>“Join us for days of celebration, cherished traditions, laughter, and unforgettable memories as two hearts begin their forever.”</p>
+      </div>
     </section>
 
     <section className="dates-section" id="dates">
       <div className="section-inner">
         <span className="eyebrow" data-reveal>MARK YOUR CALENDAR</span>
         <h2 className="script-heading" data-reveal>Two beautiful beginnings</h2>
-        <div className="date-reveal-wrap curtain-reveal" data-reveal>
+        <div className="date-reveal-wrap" data-reveal>
           <div className="date-pair">
             <DateCard type="ENGAGEMENT" day="17" weekday="SUNDAY" venue="Anand Regency · Hapur" />
             <DateCard type="WEDDING" day="23" weekday="SATURDAY" venue="Saryu Mahal · Jaipur" />
-          </div>
-          <div className="date-curtains" aria-hidden="true">
-            <span className="date-curtain date-curtain-left" />
-            <span className="date-curtain date-curtain-right" />
-            <span className="curtain-tassel" />
           </div>
         </div>
       </div>
@@ -302,14 +310,6 @@ export default function App() {
           <div className="venue-links">
             <a href={engagementGoogle} target="_blank" rel="noreferrer"><MapPin size={15} /> Google Maps</a>
             <a href={engagementApple} target="_blank" rel="noreferrer"><MapPin size={15} /> Apple Maps</a>
-          </div>
-        </article>
-        <article className="venue-card" data-reveal>
-          <span className="venue-type">GHURCHARI · BARAAT DEPARTURE</span>
-          <h3>Hotel Mayura Palace</h3><p>Jaipur, Rajasthan · Venue for Ghurchari and Departure of Baraat</p>
-          <div className="venue-links">
-            <a href={baraatGoogle} target="_blank" rel="noreferrer"><MapPin size={15} /> Google Maps</a>
-            <a href={baraatApple} target="_blank" rel="noreferrer"><MapPin size={15} /> Apple Maps</a>
           </div>
         </article>
         <article className="venue-card" data-reveal>

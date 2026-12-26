@@ -1515,3 +1515,174 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   .invitation-card .invitation-quote { font-size: 16px; }
   .venue-card h3 { font-size: 25px; }
 }
+
+/* Reference-matched mobile pill navigation: keep all five labels visible. */
+.nav-bar {
+  position: sticky;
+  top: 8px;
+  width: min(96%, 940px);
+  min-height: 64px;
+  height: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 24px);
+  padding: 7px 14px;
+  border: 1px solid #c9aa70;
+  border-radius: 999px;
+  background: rgba(67, 31, 31, .96);
+  box-shadow: 0 12px 30px #16060b42;
+  backdrop-filter: blur(14px);
+}
+.nav-monogram { flex: 0 0 43px; width: 43px; height: 43px; }
+.nav-links {
+  display: flex !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-around;
+  gap: clamp(3px, 1.2vw, 14px);
+  overflow: visible;
+}
+.nav-links a {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 10px clamp(6px, 1.2vw, 13px);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #f1e1c4;
+  font: 500 clamp(8px, 1.05vw, 10px) Montserrat, sans-serif;
+  letter-spacing: clamp(.5px, .14vw, 1.4px);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.nav-links a.active, .nav-links a:hover {
+  color: #fff3d6;
+  border-color: #d9bc80;
+  background: #d1ad6b30;
+}
+.nav-mobile { display: none !important; }
+
+/* Countdown panel follows the burgundy rounded-card reference. */
+.countdown-section { padding: 58px 16px 68px; }
+.countdown-section .eyebrow { margin-bottom: 13px; }
+.countdown-panel {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 24px clamp(14px, 3vw, 28px) 22px;
+  border: 1px solid #9e7958;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #61333a 0%, #4b2029 52%, #3b121c 100%);
+  box-shadow: inset 0 1px 0 #fff2df20, 0 16px 34px #17060b35;
+}
+.countdown-panel .script-heading {
+  margin: 0 0 20px;
+  color: #f0d69c;
+  font-size: clamp(34px, 5vw, 47px);
+}
+.countdown {
+  max-width: 100%;
+  gap: 9px;
+  padding: 0 0 4px;
+}
+.count-unit { min-width: 0; padding: 0 1px; }
+.count-unit strong {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 3px;
+  border: 1px solid #a17b5b;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #310d15, #42151e);
+  color: #fff0d6;
+  font-size: clamp(22px, 4.5vw, 31px);
+  line-height: 1;
+}
+.count-unit span {
+  min-height: 16px;
+  margin-top: 10px;
+  color: #d9bd88;
+  font-size: 8px;
+  letter-spacing: 1.2px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.calendar-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+}
+.calendar-actions a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 290px);
+  padding: 10px 15px;
+  border: 1px solid #d8b66e;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e5c875, #cba34e);
+  color: #3d1a20;
+  text-decoration: none;
+  font: 600 9px Montserrat, sans-serif;
+  letter-spacing: 1.1px;
+}
+.calendar-actions a + a {
+  background: #ffffff0b;
+  color: #ead9b9;
+  border-color: #a98560;
+}
+
+/* Pearl is visible only while travelling along the line, never over date headings. */
+.timeline-moving-pearl {
+  opacity: 1;
+  transition: opacity .22s ease, transform .12s linear;
+}
+.pearl-timeline.pearl-over-date .timeline-moving-pearl { opacity: 0; }
+.timeline-date { background: #3a0d16; }
+.timeline-date h3, .timeline-date p, .timeline-date-label { position: relative; z-index: 2; }
+.timeline-event-card h4 small {
+  display: inline-block;
+  margin-top: 4px;
+  color: #806b4e;
+  font: 500 10px Montserrat, sans-serif;
+  letter-spacing: .8px;
+}
+.timeline-event-date { color: #6c2432; background: #f0e3d2; }
+.timeline-venue svg { color: #b38d50; }
+.timeline-event::after { background: linear-gradient(90deg, #b58d50, #e2c98e); }
+
+@media (max-width: 700px) {
+  .nav-bar {
+    width: calc(100% - 20px);
+    min-height: 55px;
+    height: 55px;
+    margin: 8px auto 0;
+    padding: 5px 7px;
+    gap: 5px;
+    border-radius: 999px;
+  }
+  .nav-monogram { flex: 0 0 34px; width: 34px; height: 34px; }
+  .nav-monogram .monogram-a, .nav-monogram .monogram-s { font-size: 17px; }
+  .nav-monogram .monogram-amp { font-size: 12px; }
+  .nav-links { gap: 0; justify-content: space-between; overflow: visible; }
+  .nav-links a {
+    padding: 8px 4px;
+    font-size: clamp(6px, 1.65vw, 8px);
+    letter-spacing: .35px;
+  }
+  .countdown-section { padding: 42px 12px 50px; }
+  .countdown-panel { padding: 20px 11px 18px; border-radius: 19px; }
+  .countdown-panel .script-heading { font-size: 36px; margin-bottom: 17px; }
+  .countdown { gap: 6px; }
+  .count-unit strong { min-height: 48px; padding: 9px 1px; font-size: clamp(19px, 5.5vw, 25px); }
+  .count-unit span { margin-top: 9px; font-size: 6.5px; letter-spacing: .65px; }
+  .calendar-actions { margin-top: 15px; }
+  .calendar-actions a { min-height: 36px; font-size: 8px; }
+  .timeline-date { background: #3a0d16; }
+  .timeline-moving-pearl { width: 15px; height: 15px; }
+}

@@ -30,12 +30,21 @@ function useCountdown(target: string) {
 
 function Countdown() {
   const values = useCountdown("2027-01-23T17:00:00+05:30");
-  return <div className="countdown">
-    {["DAYS", "HOURS", "MINUTES", "SECONDS"].map((label, i) =>
-      <div className="count-unit" key={label}>
-        <strong>{String(values[i]).padStart(2, "0")}</strong><span>{label}</span>
-      </div>
-    )}
+  const googleCalendar = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Wedding%20of%20Dr.%20Abhay%20%26%20Dr.%20Sejal&dates=20270123T113000Z/20270123T160000Z&details=Wedding%20celebrations&location=Saryu%20Mahal%2C%20Jaipur";
+  const ics = "data:text/calendar;charset=utf-8," + encodeURIComponent("BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:20270123T113000Z\nDTEND:20270123T160000Z\nSUMMARY:Wedding of Dr. Abhay & Dr. Sejal\nLOCATION:Saryu Mahal, Jaipur\nEND:VEVENT\nEND:VCALENDAR");
+  return <div className="countdown-panel" data-reveal>
+    <h2 className="script-heading">Countdown to Forever</h2>
+    <div className="countdown">
+      {["DAYS", "HOURS", "MINUTES", "SECONDS"].map((label, i) =>
+        <div className="count-unit" key={label}>
+          <strong>{String(values[i]).padStart(2, "0")}</strong><span>{label}</span>
+        </div>
+      )}
+    </div>
+    <div className="calendar-actions">
+      <a href={googleCalendar} target="_blank" rel="noreferrer">▦ &nbsp; SAVE TO GOOGLE CALENDAR</a>
+      <a href={ics} download="abhay-sejal-wedding.ics">▦ &nbsp; APPLE / OUTLOOK (.ICS)</a>
+    </div>
   </div>;
 }
 
@@ -114,6 +123,12 @@ function PearlTimeline() {
       const travel = Math.max(0, timeline.offsetHeight - pearlStart - 22);
       const y = Math.max(0, Math.min(travel, window.innerHeight * 0.62 - rect.top - pearlStart));
       timeline.style.setProperty("--timeline-pearl-y", `${y}px`);
+      const pearlViewportY = rect.top + pearlStart + y;
+      const overDate = Array.from(timeline.querySelectorAll<HTMLElement>(".timeline-date")).some(date => {
+        const dateRect = date.getBoundingClientRect();
+        return pearlViewportY >= dateRect.top - 8 && pearlViewportY <= dateRect.bottom + 8;
+      });
+      timeline.classList.toggle("pearl-over-date", overDate);
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -122,7 +137,7 @@ function PearlTimeline() {
   }, []);
   const engagement = [
     { name: "Ring Ceremony", time: "04:00 PM", venue: "Anand Regency, Hapur" },
-    { name: "Sagai Followed by Dinner", time: "06:00 PM onwards", venue: "Anand Regency, Hapur" },
+    { name: "Sagai", subtitle: "Followed by Dinner", time: "06:00 PM", venue: "Anand Regency, Hapur" },
   ];
   const wedding = [
     { name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace" },
@@ -134,12 +149,12 @@ function PearlTimeline() {
       <div className="timeline-event-card">
         <span className="timeline-event-date">{className === "engagement-events" ? "17 JAN 2027" : "23 JAN 2027"}</span>
         <span className="timeline-time">{event.time}</span>
-        <h4>{event.name}</h4>
+        <h4>{event.name}{"subtitle" in event && event.subtitle && <><br /><small>{event.subtitle}</small></>}</h4>
         <span className="timeline-venue"><MapPin size={13} /> {event.venue}</span>
       </div>
     </article>)}
   </div>;
-  return <div className="pearl-timeline" ref={timelineRef}>
+  return <div className="pearl-timeline" id="timeline" ref={timelineRef}>
     <span className="timeline-moving-pearl" aria-hidden="true" />
     <div className="timeline-date" data-reveal><span className="timeline-date-label">SUNDAY</span><h3>17 <em>January</em> 2027</h3><p>ENGAGEMENT · ANAND REGENCY</p></div>
     {renderGroup(engagement, "engagement-events")}
@@ -210,7 +225,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    const ids = ["invite", "dates", "countdown", "album", "events", "venues", "rsvp", "thankyou"];
+    const ids = ["invite", "dates", "countdown", "album", "events", "timeline", "venues", "rsvp", "thankyou"];
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
     }, { rootMargin: "-35% 0px -55% 0px" });
@@ -270,7 +285,7 @@ export default function App() {
 
     <nav className="nav-bar"><a className="nav-monogram" href="#top" aria-label="Abhay and Sejal"><span className="monogram-a">A</span><span className="monogram-amp">&amp;</span><span className="monogram-s">S</span></a>
       <div className="nav-links">
-        {[["invite", "INVITE"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["venues", "VENUES"], ["rsvp", "RSVP"]].map(([id, label]) =>
+        {[["invite", "INVITE"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["timeline", "TIMELINE"]].map(([id, label]) =>
           <a key={id} className={active === id ? "active" : ""} href={`#${id}`}>{label}</a>
         )}
       </div>
@@ -312,12 +327,11 @@ export default function App() {
 
     <section className="countdown-section" id="countdown">
       <span className="eyebrow" data-reveal>THE BIG DAY IS APPROACHING</span>
-      <h2 className="script-heading" data-reveal>Countdown to Forever</h2>
       <Countdown />
     </section>
 
     <section className="memories-section section-ivory" id="album">
-      <span className="eyebrow" data-reveal>CAPTURED MOMENTS</span>
+      <span className="eyebrow captured-label" data-reveal>CAPTURED MOMENTS</span>
       <h2 className="script-heading gold-script" data-reveal>Glimpses of Love</h2>
       <Gallery />
     </section>

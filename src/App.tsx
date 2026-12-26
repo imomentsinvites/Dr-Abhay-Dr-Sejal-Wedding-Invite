@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  ArrowDown, Heart, MapPin, Menu, Phone, Volume2,
-  VolumeX, X
+  ArrowDown, Heart, MapPin, Phone, Volume2,
+  VolumeX
 } from "lucide-react";
 import "./styles.css";
 
 const A = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 const ENVELOPE = A("images/entry-envelope.png");
 const OPENING_VIDEO = A("videos/opening-video.mp4");
+const CONTINUATION_VIDEO = A("videos/continuation-video.mp4");
 const MUSIC = A("audio/wedding-bg-music.mp3");
 const memories = ["memory-1.jpg", "memory-2.jpg", "memory-3.jpg", "memory-4.jpg", "memory-5.jpg", "memory-6.jpg"];
 const memoryCaptions = ["A beautiful beginning", "Moments to cherish", "Together, always", "Our story", "A moment of joy", "Forever memories"];
@@ -42,8 +43,13 @@ function RevealObserver() {
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => entry.target.classList.toggle("is-visible", entry.isIntersecting));
-    }, { threshold: 0.12 });
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -7% 0px" });
     nodes.forEach(node => observer.observe(node));
     return () => observer.disconnect();
   }, []);
@@ -55,12 +61,13 @@ function RevealObserver() {
 function DateCard({ type, day, weekday, venue }: { type: string; day: string; weekday: string; venue: string }) {
   return <article className="date-card" data-reveal>
     <div className="date-card-content">
-      <span className="date-kicker">{type}</span>
+      <span className="date-kicker">✧ {type} ✧</span>
       <div className="date-display">
-        <strong>{day}</strong>
-        <span><b>JANUARY</b><small>{weekday} · 2027</small></span>
+        <span className="date-cell"><strong>{day}</strong><small>{weekday}</small></span>
+        <span className="date-cell"><b>January</b><small>MONTH</small></span>
+        <span className="date-cell"><b>2027</b><small>YEAR</small></span>
       </div>
-      <p className="date-place">{venue}</p>
+      <p className="date-place"><MapPin size={13} /> {venue}</p>
     </div>
   </article>;
 }
@@ -100,33 +107,44 @@ function PearlTimeline() {
   const timelineRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const update = () => {
-      const groups = timelineRef.current?.querySelectorAll<HTMLElement>(".timeline-events");
-      groups?.forEach(group => {
-        const rect = group.getBoundingClientRect();
-        const travel = Math.max(1, rect.height - 18);
-        const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.62 - rect.top) / travel));
-        group.style.setProperty("--group-pearl-progress", String(progress));
-        group.style.setProperty("--group-pearl-y", `${progress * Math.max(0, rect.height - 19)}px`);
-      });
+      const timeline = timelineRef.current;
+      if (!timeline) return;
+      const rect = timeline.getBoundingClientRect();
+      const pearlStart = 68;
+      const travel = Math.max(0, timeline.offsetHeight - pearlStart - 22);
+      const y = Math.max(0, Math.min(travel, window.innerHeight * 0.62 - rect.top - pearlStart));
+      timeline.style.setProperty("--timeline-pearl-y", `${y}px`);
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
     return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
   }, []);
-  const engagement = [{ name: "Ring Ceremony", time: "04:00 PM", venue: "Anand Regency" }, { name: "Sagai", time: "06:00 PM", venue: "Anand Regency" }, { name: "Dinner", time: "07:00 PM", venue: "Anand Regency" }];
-  const wedding = [{ name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace" }, { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace" }];
+  const engagement = [
+    { name: "Ring Ceremony", time: "04:00 PM", venue: "Anand Regency, Hapur" },
+    { name: "Sagai Followed by Dinner", time: "06:00 PM onwards", venue: "Anand Regency, Hapur" },
+  ];
+  const wedding = [
+    { name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace" },
+    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace" },
+  ];
+  const renderGroup = (events: typeof engagement, className: string) => <div className={`timeline-events ${className}`}>
+
+    {events.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
+      <div className="timeline-event-card">
+        <span className="timeline-event-date">{className === "engagement-events" ? "17 JAN 2027" : "23 JAN 2027"}</span>
+        <span className="timeline-time">{event.time}</span>
+        <h4>{event.name}</h4>
+        <span className="timeline-venue"><MapPin size={13} /> {event.venue}</span>
+      </div>
+    </article>)}
+  </div>;
   return <div className="pearl-timeline" ref={timelineRef}>
+    <span className="timeline-moving-pearl" aria-hidden="true" />
     <div className="timeline-date" data-reveal><span className="timeline-date-label">SUNDAY</span><h3>17 <em>January</em> 2027</h3><p>ENGAGEMENT · ANAND REGENCY</p></div>
-    <div className="timeline-events engagement-events">
-      <span className="timeline-group-pearl" aria-hidden="true" />
-      {engagement.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4><span className="timeline-venue">{event.venue}</span></div></article>)}
-    </div>
+    {renderGroup(engagement, "engagement-events")}
     <div className="timeline-date wedding-date" data-reveal><span className="timeline-date-label">SATURDAY</span><h3>23 <em>January</em> 2027</h3><p>WEDDING · SARYU MAHAL</p></div>
-    <div className="timeline-events wedding-events">
-      <span className="timeline-group-pearl" aria-hidden="true" />
-      {wedding.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}><div className="timeline-event-card"><span className="timeline-time">{event.time}</span><h4>{event.name}</h4><span className="timeline-venue">{event.venue}</span></div></article>)}
-    </div>
+    {renderGroup(wedding, "wedding-events")}
   </div>;
 }
 
@@ -140,13 +158,14 @@ function CallIcon() { return <Phone size={20} strokeWidth={2.2} aria-hidden="tru
 
 export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const continuationVideoRef = useRef<HTMLVideoElement>(null);
+  const [continuationActive, setContinuationActive] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const unlockTimer = useRef<number | null>(null);
   const openedOnce = useRef(false);
   const [opened, setOpened] = useState(false);
   const [scrollEnabled, setScrollEnabled] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
-  const [navOpen, setNavOpen] = useState(false);
   const [active, setActive] = useState("invite");
 
   useEffect(() => {
@@ -174,18 +193,24 @@ export default function App() {
       void audio.play().then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false));
     }
     if (video) {
-      // The opening clip must be silent so it cannot take audio focus from
-      // the background music on iPhone Safari.
       video.muted = true;
       video.currentTime = 0;
       void video.play().catch(() => undefined);
+    }
+    // The continuation is preloaded before the tap. Starting it muted from the
+    // same gesture warms Safari's decoder; it stays visually hidden until handoff.
+    const continuation = continuationVideoRef.current;
+    if (continuation) {
+      continuation.muted = true;
+      continuation.currentTime = 0;
+      void continuation.play().then(() => continuation.pause()).catch(() => undefined);
     }
     setOpened(true);
     unlockTimer.current = window.setTimeout(() => setScrollEnabled(true), 3000);
   };
 
   useEffect(() => {
-    const ids = ["invite", "dates", "countdown", "album", "events", "venues", "rsvp"];
+    const ids = ["invite", "dates", "countdown", "album", "events", "venues", "rsvp", "thankyou"];
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
     }, { rootMargin: "-35% 0px -55% 0px" });
@@ -232,16 +257,21 @@ export default function App() {
 
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
-      <video ref={videoRef} className="entry-video" src={OPENING_VIDEO} playsInline preload="auto" controls={false} disablePictureInPicture />
+      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} playsInline preload="auto" controls={false} disablePictureInPicture onEnded={() => {
+        const next = continuationVideoRef.current;
+        if (!next) return;
+        next.currentTime = 0;
+        void next.play().then(() => setContinuationActive(true)).catch(() => setContinuationActive(false));
+      }} />
+      <video ref={continuationVideoRef} className={`entry-video entry-video-next ${continuationActive ? "video-active" : ""}`} src={CONTINUATION_VIDEO} playsInline preload="auto" loop muted controls={false} disablePictureInPicture onError={() => setContinuationActive(false)} />
       {!opened && <button className="tap-open" onClick={event => { event.stopPropagation(); open(); }}>Tap seal to open</button>}
       {scrollEnabled && <a className="entry-scroll" href="#invite">Scroll down <ArrowDown size={18} /></a>}
     </section>
 
     <nav className="nav-bar"><a className="nav-monogram" href="#top" aria-label="Abhay and Sejal"><span className="monogram-a">A</span><span className="monogram-amp">&amp;</span><span className="monogram-s">S</span></a>
-      <button className="nav-mobile" onClick={() => setNavOpen(!navOpen)} aria-label="Toggle navigation">{navOpen ? <X /> : <Menu />}</button>
-      <div className={`nav-links ${navOpen ? "show" : ""}`}>
-        {[["invite", "INVITATION"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["venues", "VENUES"], ["rsvp", "RSVP"]].map(([id, label]) =>
-          <a key={id} className={active === id ? "active" : ""} href={`#${id}`} onClick={() => setNavOpen(false)}>{label}</a>
+      <div className="nav-links">
+        {[["invite", "INVITE"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["venues", "VENUES"], ["rsvp", "RSVP"]].map(([id, label]) =>
+          <a key={id} className={active === id ? "active" : ""} href={`#${id}`}>{label}</a>
         )}
       </div>
     </nav>
@@ -261,7 +291,7 @@ export default function App() {
         <h1 className="couple-name" data-reveal>Dr. Sejal</h1>
         <p className="bride-parents" data-reveal>Daughter of Mrs. Rajni Tyagi &amp; Mr. Rajeev Kumar Tyagi</p>
         <p className="bride-grandparents" data-reveal>Grand Daughter of Mrs. Kanta Tyagi &amp; Mr. Rajendra Kumar Tyagi</p>
-        <span className="sub-label bride-grandparents-label" data-reveal>GRANDPARENTS OF THE BRIDE</span>
+        
         <div className="ornament-line bottom">✧</div>
         <p className="invitation-quote" data-reveal>“Join us for days of celebration, cherished traditions, laughter, and unforgettable memories as two hearts begin their forever.”</p>
       </div>
@@ -325,7 +355,6 @@ export default function App() {
 
     <section className="rsvp-section" id="rsvp">
       <div className="rsvp-frame">
-        <span className="eyebrow" data-reveal>YOUR PRESENCE IS OUR PRESENT</span>
         <h2 className="script-heading" data-reveal>R S V P</h2>
         <p data-reveal>For any details or assistance, please feel free to reach out.</p>
         <div className="rsvp-contacts">
@@ -339,6 +368,18 @@ export default function App() {
           </div>
         </div>
         <div className="rsvp-bottom">WITH LOVE &amp; BLESSINGS<br /><b>Dr. Abhay &amp; Dr. Sejal</b></div>
+      </div>
+    </section>
+    <section className="thankyou-section" id="thankyou">
+      <div className="thankyou-frame" data-reveal>
+        <span className="thankyou-ornament">✧</span>
+        <h2>Thank You</h2>
+        <p>Your presence and blessings are the greatest gift as we step into our new chapter together.</p>
+        <div className="thankyou-monogram">A<span>&amp;</span>S</div>
+        <h3>Dr. Abhay <span>&amp;</span> Dr. Sejal</h3>
+        <div className="thankyou-hashtag">#ABHAYKISEJAL</div>
+        <div className="thankyou-compliments"><strong>WITH BEST COMPLIMENTS FROM</strong><br />Mrs. Kanta Tyagi &amp; Dr. Onkar Singh Tyagi<br />Mrs. Nisha Tyagi &amp; Mr. Rajeev Tyagi<br /><em>&amp; All Near and Dear Ones</em></div>
+        <a className="back-to-top" href="#top">↑ &nbsp; BACK TO TOP</a>
       </div>
     </section>
     <footer className="footer">MADE WITH LOVE <Heart size={12} fill="currentColor" /> FOR ABHAY &amp; SEJAL</footer>

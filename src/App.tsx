@@ -6,7 +6,7 @@ import {
 import "./styles.css";
 
 const A = (path: string) => `${import.meta.env.BASE_URL}${path}`;
-const ENVELOPE = A("images/entry-envelope.png");
+const OPENING_POSTER = A("images/opening-video-poster.jpg");
 const OPENING_VIDEO = A("videos/opening-video.mp4");
 const CONTINUATION_VIDEO = A("videos/continuation-video.mp4");
 const MUSIC = A("audio/wedding-bg-music.mp3");
@@ -256,8 +256,9 @@ export default function App() {
     }
     if (video) {
       video.muted = true;
-      // Keep the already-decoded opening frame on screen and start from it.
-      video.currentTime = 0;
+      // The video is already mounted as the entry screen and held at frame 0.
+      // Do not seek back to 0 here: that can trigger a second decode and a
+      // visible poster/frame flash on mobile Safari.
       void video.play().catch(() => undefined);
       ganeshTimer.current = window.setTimeout(() => setGaneshVisible(true), 6000);
     }
@@ -330,7 +331,7 @@ export default function App() {
     )}
 
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
-      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} poster={ENVELOPE} playsInline preload="auto" muted controls={false} disablePictureInPicture onLoadedData={() => {
+      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} poster={OPENING_POSTER} playsInline preload="auto" muted controls={false} disablePictureInPicture onLoadedData={() => {
         // Leave the decoded first frame paused on screen until the visitor taps.
         if (!openedOnce.current) videoRef.current?.pause();
       }} onEnded={() => {

@@ -54,10 +54,9 @@ function RevealObserver() {
     const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
+        // Toggle in both directions so the reveal replays whenever the visitor
+        // scrolls away and returns to this section.
+        entry.target.classList.toggle("is-visible", entry.isIntersecting);
       });
     }, { threshold: 0.08, rootMargin: "0px 0px -7% 0px" });
     nodes.forEach(node => observer.observe(node));
@@ -113,9 +112,10 @@ function Gallery() {
   </div>;
 }
 
-function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" | "horse" | "wedding" }) {
+function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" | "horse" | "wedding" | "baraat" }) {
   if (kind === "horse") return <img className="event-emblem event-emblem-horse flaticon-emblem" src="https://cdn-icons-png.flaticon.com/512/15374/15374551.png" alt="" aria-hidden="true" />;
   if (kind === "wedding") return <img className="event-emblem event-emblem-wedding flaticon-emblem" src="https://cdn-icons-png.flaticon.com/512/5067/5067078.png" alt="" aria-hidden="true" />;
+  if (kind === "baraat") return <img className="event-emblem event-emblem-baraat flaticon-emblem" src="https://cdn-icons-png.flaticon.com/512/4165/4165189.png" alt="" aria-hidden="true" />;
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.45, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return <svg className={`event-emblem event-emblem-${kind}`} viewBox="0 0 48 48" aria-hidden="true">
     {kind === "rings" && <g {...common}><circle cx="19" cy="26" r="10"/><circle cx="29" cy="26" r="10"/><path d="M14 11l5-5 5 5-5 5zM24 11l5-5 5 5-5 5z"/><path d="M19 16v-2M29 16v-2"/></g>}
@@ -125,7 +125,7 @@ function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" | "h
   </svg>;
 }
 
-type TimelineEvent = { name: string; time: string; venue: string; icon: "rings" | "cloche" | "kalash" | "dhol" | "horse" | "wedding"; subtitle?: string };
+type TimelineEvent = { name: string; time: string; venue: string; icon: "rings" | "cloche" | "kalash" | "dhol" | "horse" | "wedding" | "baraat"; subtitle?: string };
 
 function PearlTimeline() {
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -176,7 +176,7 @@ function PearlTimeline() {
   ];
   const wedding: TimelineEvent[] = [
     { name: "Ghurchari", time: "04:00 PM", venue: "Hotel Mayura Palace", icon: "horse" as const },
-    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "wedding" as const },
+    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "baraat" as const },
     { name: "Wedding Festivities", time: "09:00 PM", venue: "Saryu Mahal", icon: "wedding" as const },
   ];
   const renderGroup = (events: TimelineEvent[], className: string) => <div className={`timeline-events ${className}`}>
@@ -330,8 +330,10 @@ export default function App() {
     )}
 
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
-      <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
-      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} playsInline preload="auto" controls={false} disablePictureInPicture onEnded={() => {
+      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} poster={ENVELOPE} playsInline preload="auto" muted controls={false} disablePictureInPicture onLoadedData={() => {
+        // Leave the decoded first frame paused on screen until the visitor taps.
+        if (!openedOnce.current) videoRef.current?.pause();
+      }} onEnded={() => {
         const next = continuationVideoRef.current;
         if (!next) return;
         next.currentTime = 0;

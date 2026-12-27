@@ -2351,3 +2351,25 @@ html { scroll-behavior: smooth; scroll-padding-top: 82px; }
   .countdown-panel .count-unit span { font-size: clamp(8px, 2.2vw, 10px) !important; }
   .calendar-actions a { font-size: 9px; gap: 7px; }
 }
+
+/* The opening video is also the still entry screen: keep the same element
+   visible before and after the tap so there is no image-to-video swap. */
+.entry-video-first,
+.entry.playing .entry-video-first { opacity: 1; transition: none; }
+.entry-video-first.video-faded { opacity: 0; transition: opacity .72s ease-in-out; }
+.entry-video-next,
+.entry.playing .entry-video-next { opacity: 0; }
+.entry.playing .entry-video-next.video-active { opacity: 1; }
+
+/* Reveal elements on entry and fade them back out on exit, ready to replay. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .65s cubic-bezier(.2,.72,.18,1), transform .7s cubic-bezier(.2,.72,.18,1);
+  will-change: opacity, transform;
+}
+[data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
+.entry.playing .entry-video-first.video-faded { opacity: 0; transition: opacity .72s ease-in-out; }

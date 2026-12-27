@@ -8,7 +8,6 @@ import "./styles.css";
 const A = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 const ENVELOPE = A("images/entry-envelope.png");
 const OPENING_VIDEO = A("videos/opening-video.mp4");
-const OPENING_POSTER = A("images/opening-video-poster.jpg");
 const CONTINUATION_VIDEO = A("videos/continuation-video.mp4");
 const MUSIC = A("audio/wedding-bg-music.mp3");
 const AS_LOGO = A("images/as-medical-logo.webp");
@@ -258,7 +257,7 @@ export default function App() {
     if (video) {
       video.muted = true;
       // Keep the already-decoded opening frame on screen and start from it.
-      if (video.readyState >= 2 && video.currentTime > 0.15) video.currentTime = 0;
+      video.currentTime = 0;
       void video.play().catch(() => undefined);
       ganeshTimer.current = window.setTimeout(() => setGaneshVisible(true), 6000);
     }
@@ -332,7 +331,7 @@ export default function App() {
 
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
-      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} poster={OPENING_POSTER} playsInline preload="auto" controls={false} disablePictureInPicture onLoadedData={event => { event.currentTarget.pause(); event.currentTarget.currentTime = 0; }} onEnded={() => {
+      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} playsInline preload="auto" controls={false} disablePictureInPicture onEnded={() => {
         const next = continuationVideoRef.current;
         if (!next) return;
         next.currentTime = 0;

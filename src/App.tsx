@@ -176,7 +176,7 @@ function PearlTimeline() {
   ];
   const wedding: TimelineEvent[] = [
     { name: "Ghurchari", time: "04:00 PM", venue: "Hotel Mayura Palace", icon: "horse" as const },
-    { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "baraat" as const },
+    { name: "Departure of Baraat", time: "06:00 PM", venue: "Hotel Mayura Palace", icon: "baraat" as const },
     { name: "Wedding Festivities", time: "09:00 PM", venue: "Saryu Mahal", icon: "wedding" as const },
   ];
   const renderGroup = (events: TimelineEvent[], className: string) => <div className={`timeline-events ${className}`}>
@@ -478,7 +478,7 @@ export default function App() {
         <p>Your presence and blessings are the greatest gift as we step into our new chapter together.</p>
         <img className="thankyou-logo" src={AS_LOGO} alt="A and S medical emblem" />
         <h3>Dr. Abhay <span>&amp;</span> Dr. Sejal</h3>
-        <div className="thankyou-hashtag">#ABHAYKISEJAL</div>
+        <div className="thankyou-hashtag">#Jab_Abhay_met_Sejal</div>
         <div className="thankyou-compliments"><strong>WITH BEST COMPLIMENTS FROM</strong><br />Mrs. Kanta Tyagi &amp; Dr. Onkar Singh Tyagi<br />Mrs. Nisha Tyagi &amp; Mr. Rajeev Tyagi<br /><em>&amp; All Near and Dear Ones</em></div>
         <a className="back-to-top" href="#top">↑ &nbsp; BACK TO TOP</a>
       </div>

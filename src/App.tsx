@@ -8,8 +8,10 @@ import "./styles.css";
 const A = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 const ENVELOPE = A("images/entry-envelope.png");
 const OPENING_VIDEO = A("videos/opening-video.mp4");
+const OPENING_POSTER = A("images/opening-video-poster.jpg");
 const CONTINUATION_VIDEO = A("videos/continuation-video.mp4");
 const MUSIC = A("audio/wedding-bg-music.mp3");
+const AS_LOGO = A("images/as-medical-logo.webp");
 const memories = ["memory-1.jpg", "memory-2.jpg", "memory-3.jpg", "memory-4.jpg", "memory-5.jpg", "memory-6.jpg"];
 const memoryCaptions = ["A beautiful beginning", "Moments to cherish", "Together, always", "Our story", "A moment of joy", "Forever memories"];
 
@@ -114,7 +116,7 @@ function Gallery() {
 
 function EventIcon({ kind }: { kind: "rings" | "cloche" | "kalash" | "dhol" | "horse" | "wedding" }) {
   if (kind === "horse") return <img className="event-emblem event-emblem-horse flaticon-emblem" src="https://cdn-icons-png.flaticon.com/512/15374/15374551.png" alt="" aria-hidden="true" />;
-  if (kind === "wedding") return <img className="event-emblem event-emblem-wedding flaticon-emblem" src="https://cdn-icons-png.flaticon.com/512/4165/4165189.png" alt="" aria-hidden="true" />;
+  if (kind === "wedding") return <img className="event-emblem event-emblem-wedding flaticon-emblem" src="https://cdn-icons-png.flaticon.com/512/5067/5067078.png" alt="" aria-hidden="true" />;
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.45, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return <svg className={`event-emblem event-emblem-${kind}`} viewBox="0 0 48 48" aria-hidden="true">
     {kind === "rings" && <g {...common}><circle cx="19" cy="26" r="10"/><circle cx="29" cy="26" r="10"/><path d="M14 11l5-5 5 5-5 5zM24 11l5-5 5 5-5 5z"/><path d="M19 16v-2M29 16v-2"/></g>}
@@ -174,8 +176,9 @@ function PearlTimeline() {
     { name: "Sagai", subtitle: "Followed by Dinner", time: "06:00 PM", venue: "Anand Regency, Hapur", icon: "cloche" as const },
   ];
   const wedding: TimelineEvent[] = [
-    { name: "Ghurchari", time: "05:00 PM", venue: "Hotel Mayura Palace", icon: "horse" as const },
+    { name: "Ghurchari", time: "04:00 PM", venue: "Hotel Mayura Palace", icon: "horse" as const },
     { name: "Departure of Baraat", time: "07:00 PM", venue: "Hotel Mayura Palace", icon: "wedding" as const },
+    { name: "Wedding Festivities", time: "09:00 PM", venue: "Saryu Mahal", icon: "wedding" as const },
   ];
   const renderGroup = (events: TimelineEvent[], className: string) => <div className={`timeline-events ${className}`}>
     {events.map((event, index) => <article className={`timeline-event ${index % 2 ? "right" : "left"}`} data-reveal key={event.name}>
@@ -217,6 +220,8 @@ export default function App() {
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [active, setActive] = useState("invite");
   const [navVisible, setNavVisible] = useState(false);
+  const [ganeshVisible, setGaneshVisible] = useState(false);
+  const ganeshTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const updateNav = () => setNavVisible(window.scrollY > window.innerHeight * 0.55);
@@ -232,6 +237,7 @@ export default function App() {
 
   useEffect(() => () => {
     if (unlockTimer.current !== null) window.clearTimeout(unlockTimer.current);
+    if (ganeshTimer.current !== null) window.clearTimeout(ganeshTimer.current);
   }, []);
 
 
@@ -251,8 +257,10 @@ export default function App() {
     }
     if (video) {
       video.muted = true;
-      video.currentTime = 0;
+      // Keep the already-decoded opening frame on screen and start from it.
+      if (video.readyState >= 2 && video.currentTime > 0.15) video.currentTime = 0;
       void video.play().catch(() => undefined);
+      ganeshTimer.current = window.setTimeout(() => setGaneshVisible(true), 6000);
     }
     // The continuation is preloaded before the tap. Starting it muted from the
     // same gesture warms Safari's decoder; it stays visually hidden until handoff.
@@ -267,7 +275,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    const ids = ["invite", "dates", "countdown", "album", "events", "timeline", "venues", "rsvp", "thankyou"];
+    const ids = ["invite", "dates", "countdown", "album", "events", "venues", "rsvp", "thankyou"];
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
     }, { rootMargin: "-35% 0px -55% 0px" });
@@ -313,9 +321,9 @@ export default function App() {
     >{musicPlaying ? <Volume2 /> : <VolumeX />}</button>}
 
     {opened && navVisible && (
-    <nav className="nav-bar"><a className="nav-monogram" href="#top" aria-label="Abhay and Sejal"><span className="monogram-a">A</span><span className="monogram-amp">&amp;</span><span className="monogram-s">S</span></a>
+    <nav className="nav-bar"><a className="nav-monogram" href="#top" aria-label="Abhay and Sejal"><img src={AS_LOGO} alt="A and S medical emblem" /></a>
       <div className="nav-links">
-        {[["invite", "INVITE"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["timeline", "TIMELINE"]].map(([id, label]) =>
+        {[["invite", "INVITE"], ["dates", "DATES"], ["album", "ALBUM"], ["events", "EVENTS"], ["venues", "VENUE"]].map(([id, label]) =>
           <a key={id} className={active === id ? "active" : ""} href={`#${id}`}>{label}</a>
         )}
       </div>
@@ -324,13 +332,14 @@ export default function App() {
 
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
       <img className="entry-image" src={ENVELOPE} alt="Wedding invitation envelope" onError={event => { event.currentTarget.style.display = "none"; }} />
-      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} playsInline preload="auto" controls={false} disablePictureInPicture onEnded={() => {
+      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} poster={OPENING_POSTER} playsInline preload="auto" controls={false} disablePictureInPicture onLoadedData={event => { event.currentTarget.pause(); event.currentTarget.currentTime = 0; }} onEnded={() => {
         const next = continuationVideoRef.current;
         if (!next) return;
         next.currentTime = 0;
         void next.play().then(() => setContinuationActive(true)).catch(() => setContinuationActive(false));
       }} />
       <video ref={continuationVideoRef} className={`entry-video entry-video-next ${continuationActive ? "video-active" : ""}`} src={CONTINUATION_VIDEO} playsInline preload="auto" loop muted controls={false} disablePictureInPicture onError={() => setContinuationActive(false)} />
+      {ganeshVisible && <div className="ganesh-blessing" aria-live="polite">॥ ॐ श्री गणेशाय नमः ॥</div>}
       {!opened && <button className="tap-open" onClick={event => { event.stopPropagation(); open(); }}>Tap seal to open</button>}
       {scrollEnabled && <a className="entry-scroll" href="#invite">Scroll down <ArrowDown size={18} /></a>}
     </section>
@@ -351,6 +360,7 @@ export default function App() {
         <div className="with-heart"><span /><Heart size={15} fill="currentColor" /><em>with</em><span /></div>
         <h1 className="couple-name" data-reveal>Dr. Sejal</h1>
         <p className="bride-parents" data-reveal>Daughter of Mrs. Rajni Tyagi &amp; Mr. Rajeev Kumar Tyagi</p>
+        <p className="bride-grandparents" data-reveal>Granddaughter of Mrs. Kanta Tyagi &amp; Mr. Rajendra Kumar Tyagi</p>
         
         <div className="ornament-line bottom">✧</div>
         <p className="invitation-quote" data-reveal>“Join us for days of celebration, cherished traditions, laughter, and unforgettable memories as two hearts begin their forever.”</p>
@@ -386,7 +396,7 @@ export default function App() {
     <section className="events-section" id="events">
       <div className="section-inner">
         <span className="eyebrow" data-reveal>THE CELEBRATIONS</span>
-        <h2 className="script-heading" data-reveal>Wedding Festivities</h2>
+        <h2 className="script-heading" data-reveal>Sacred Timeline</h2>
         <PearlTimeline />
       </div>
     </section>
@@ -437,7 +447,7 @@ export default function App() {
         <span className="thankyou-ornament">✧</span>
         <h2>Thank You</h2>
         <p>Your presence and blessings are the greatest gift as we step into our new chapter together.</p>
-        <div className="thankyou-monogram">A<span>&amp;</span>S</div>
+        <img className="thankyou-logo" src={AS_LOGO} alt="A and S medical emblem" />
         <h3>Dr. Abhay <span>&amp;</span> Dr. Sejal</h3>
         <div className="thankyou-hashtag">#ABHAYKISEJAL</div>
         <div className="thankyou-compliments"><strong>WITH BEST COMPLIMENTS FROM</strong><br />Mrs. Kanta Tyagi &amp; Dr. Onkar Singh Tyagi<br />Mrs. Nisha Tyagi &amp; Mr. Rajeev Tyagi<br /><em>&amp; All Near and Dear Ones</em></div>
@@ -445,6 +455,6 @@ export default function App() {
       </div>
     </section>
     </div>
-    <footer className="footer">MADE WITH LOVE <Heart size={12} fill="currentColor" /> FOR ABHAY &amp; SEJAL</footer>
+
   </main>;
 }

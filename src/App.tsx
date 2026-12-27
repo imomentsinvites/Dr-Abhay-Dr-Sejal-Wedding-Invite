@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  ArrowDown, Heart, MapPin, Phone, Volume2,
+  ArrowDown, CalendarDays, Heart, MapPin, Phone, Volume2,
   VolumeX
 } from "lucide-react";
 import "./styles.css";
@@ -43,8 +43,8 @@ function Countdown() {
       )}
     </div>
     <div className="calendar-actions">
-      <a href={googleCalendar} target="_blank" rel="noreferrer">▦ &nbsp; SAVE TO GOOGLE CALENDAR</a>
-      <a href={ics} download="abhay-sejal-wedding.ics">▦ &nbsp; APPLE / OUTLOOK (.ICS)</a>
+      <a href={googleCalendar} target="_blank" rel="noreferrer"><CalendarDays size={15} strokeWidth={1.9} aria-hidden="true" /> <span>SAVE TO GOOGLE CALENDAR</span></a>
+      <a href={ics} download="abhay-sejal-wedding.ics"><CalendarDays size={15} strokeWidth={1.9} aria-hidden="true" /> <span>APPLE / OUTLOOK (.ICS)</span></a>
     </div>
   </div>;
 }

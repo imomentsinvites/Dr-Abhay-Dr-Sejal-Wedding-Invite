@@ -215,6 +215,7 @@ export default function App() {
   const unlockTimer = useRef<number | null>(null);
   const openedOnce = useRef(false);
   const [opened, setOpened] = useState(false);
+  const [openingFrameReady, setOpeningFrameReady] = useState(false);
   const [scrollEnabled, setScrollEnabled] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [active, setActive] = useState("invite");
@@ -239,6 +240,31 @@ export default function App() {
     if (ganeshTimer.current !== null) window.clearTimeout(ganeshTimer.current);
   }, []);
 
+
+  // On iOS Safari, `playing` does not guarantee that a decoded frame has
+  // reached the screen. Keep the poster visible until the compositor presents
+  // the first real frame.
+  const handleOpeningPlaying = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const videoWithFrameCallback = video as HTMLVideoElement & {
+      requestVideoFrameCallback?: (callback: (now: number, metadata: unknown) => void) => number;
+    };
+    if (videoWithFrameCallback.requestVideoFrameCallback) {
+      videoWithFrameCallback.requestVideoFrameCallback(() => {
+        setOpeningFrameReady(true);
+      });
+    } else {
+      // Older Safari fallback: wait until playback has advanced beyond frame 0.
+      const revealAfterProgress = () => {
+        if (video.currentTime > 0.04 && video.readyState >= 2) {
+          setOpeningFrameReady(true);
+          video.removeEventListener("timeupdate", revealAfterProgress);
+        }
+      };
+      video.addEventListener("timeupdate", revealAfterProgress);
+    }
+  };
 
   const open = () => {
     if (openedOnce.current) return;
@@ -331,7 +357,8 @@ export default function App() {
     )}
 
     <section className={`entry ${opened ? "playing" : ""}`} id="top" onClick={open} aria-label="Tap anywhere to open the wedding invitation">
-      <video ref={videoRef} className={`entry-video entry-video-first ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} poster={OPENING_POSTER} playsInline preload="auto" muted controls={false} disablePictureInPicture onLoadedData={() => {
+      <img className="entry-poster" src={OPENING_POSTER} alt="" aria-hidden="true" />
+      <video ref={videoRef} className={`entry-video entry-video-first ${openingFrameReady ? "frame-ready" : ""} ${continuationActive ? "video-faded" : ""}`} src={OPENING_VIDEO} poster={OPENING_POSTER} playsInline preload="auto" muted controls={false} disablePictureInPicture onPlaying={handleOpeningPlaying} onLoadedData={() => {
         // Leave the decoded first frame paused on screen until the visitor taps.
         if (!openedOnce.current) videoRef.current?.pause();
       }} onEnded={() => {
